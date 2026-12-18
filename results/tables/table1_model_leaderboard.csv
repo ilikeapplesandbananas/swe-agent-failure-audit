@@ -1,0 +1,13 @@
+run_id,model_name,model_short,org,license_tier,has_authentic_per_instance_telemetry,resolved_count,resolve_rate_pct,resolve_ci_low_pct,resolve_ci_high_pct,total_cost_usd,mean_cost_usd,median_cost_usd,cost_per_resolved_usd,spend_on_failure_pct,mean_api_calls,median_calls_resolved,median_calls_unresolved,median_churn_ratio_resolved,p90_churn_ratio_resolved,is_pareto_optimal
+20260217_mini-v2.0.0_minimax-2-5-high,MiniMax 2.5 (High),MiniMax 2.5,MiniMax,Open-Weights,True,379,75.8,71.86,79.35,36.64,0.0733,0.0486,0.0967,37.69,60.45,46.0,67.0,1.0,2.529,True
+20260217_mini-v2.0.0_gemini-3-flash-high,Gemini 3 Flash (High),Gemini 3 Flash,Google,Proprietary,True,379,75.8,71.86,79.35,177.98,0.356,0.331,0.4696,27.56,56.13,52.0,58.0,1.0,3.347,False
+20260217_mini-v2.0.0_claude-4-6-opus,Claude 4.6 Opus,Claude 4.6 Opus,Anthropic,Proprietary,True,378,75.6,71.65,79.16,275.76,0.5515,0.3082,0.7295,38.81,28.93,21.0,31.0,1.0,2.0,False
+20260219_mini-v2.0.0_gpt-5-2-codex,GPT-5.2 Codex,GPT-5.2 Codex,OpenAI,Proprietary,False,364,72.8,68.74,76.52,224.71,0.4494,,0.6173,,28.07,,,1.0,4.0,False
+20260217_mini-v2.0.0_gpt-5-2-high,GPT-5.2 (High),GPT-5.2 High,OpenAI,Proprietary,True,364,72.8,68.74,76.52,236.78,0.4736,0.3552,0.6505,38.34,35.05,28.0,37.5,1.857,10.45,False
+20260217_mini-v2.0.0_glm-5-high,GLM-5 (High),GLM-5,Zhipu AI,Open-Weights,True,364,72.8,68.74,76.52,267.19,0.5344,0.3528,0.7341,42.2,76.18,60.0,86.5,1.0,3.9,False
+20260217_mini-v2.0.0_claude-4-5-sonnet-high,Claude 4.5 Sonnet (High),Claude 4.5 Sonnet,Anthropic,Proprietary,True,357,71.4,67.29,75.19,328.95,0.6579,0.5666,0.9214,37.19,48.3,42.0,53.0,1.0,3.567,False
+20260217_mini-v2.0.0_kimi-k2-5-high,Kimi K2.5 (High),Kimi K2.5,Moonshot,Open-Weights,True,354,70.8,66.67,74.61,73.28,0.1466,0.1004,0.207,41.83,51.18,42.0,56.0,1.0,2.617,False
+20260226_mini-v2.0.0_gemini-3-pro-high,Gemini 3 Pro (High),Gemini 3 Pro,Google,Proprietary,True,353,70.6,66.46,74.42,480.01,0.96,0.8051,1.3598,35.97,51.28,46.0,51.0,1.0,2.387,False
+20260217_mini-v2.0.0_deepseek-3-2-high,DeepSeek 3.2 (High),DeepSeek 3.2,DeepSeek,Open-Weights,True,350,70.0,65.84,73.85,223.92,0.4478,0.365,0.6398,40.26,88.51,79.0,95.0,1.0,5.0,False
+20260217_mini-v2.0.0_claude-4-5-haiku-high,Claude 4.5 Haiku (High),Claude 4.5 Haiku,Anthropic,Proprietary,True,335,67.0,62.76,70.98,165.46,0.3309,0.2811,0.4939,44.23,66.15,55.0,74.0,1.0,3.217,False
+20260217_mini-v2.0.0_gpt-5-mini,GPT-5 Mini,GPT-5 Mini,OpenAI,Proprietary,True,281,56.2,51.82,60.49,23.6,0.0472,0.0375,0.084,54.43,20.34,16.0,20.0,2.0,6.0,True

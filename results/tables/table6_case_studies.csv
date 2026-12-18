@@ -1,0 +1,129 @@
+case_type,instance_id,repo,difficulty,model_short,resolved,api_calls,cost_usd,gold_prod_files,agent_prod_files,gold_prod_churn,agent_prod_churn,f2p_pass,f2p_fail,p2p_fail,gold_patch_excerpt,patch_excerpt,churn_ratio,agent_added_branch_tokens,gold_added_branch_tokens,total_cost_11_models_usd,mean_api_calls_11_models,gold_n_prod_files,failure_breakdown
+Zero-File-Overlap Plausible Patch,django__django-13297,django/django,<15 min fix,DeepSeek 3.2,True,71.0,0.2549,['django/views/generic/base.py'],['django/utils/functional.py'],5,1.0,1.0,0.0,0.0,"diff --git a/django/views/generic/base.py b/django/views/generic/base.py
+--- a/django/views/generic/base.py
++++ b/django/views/generic/base.py
+@@ -11,7 +11,7 @@
+ from django.urls import reverse
+ from django.utils.decorators import classonlymethod
+ from django.utils.deprecation import RemovedInDjango40Warning
+-from django.utils.functional import SimpleLazyObject
++from django.utils.functional import lazy
+ 
+ logger = logging.getLogger('django.request')
+ 
+@@ -169,7 +169,6 @@ def _wrap_url_kwargs_with_deprecation_warning(url_kwargs):
+     context_kwargs = {}
+     for key, value in url_kwargs.items():
+         # Bind into function closure.
+-        @SimpleLazyObject
+         def access_value(key=key, value=value):
+             warnings.warn(
+                 'TemplateView passing URL kwargs to the context is '
+@@ -178,7 +177,7 @@ def access_value(key=key, value=value):
+                 RemovedInDjango40Warning, stacklevel=2,
+             )
+             return value
+-        context_kwargs[key] = access_value
++        context_kwargs[key] = lazy(access_value, type(value))()
+     return context_kwargs
+ ","diff --git a/django/utils/functional.py b/django/utils/functional.py
+index 6d38f932f9..85d4e73bdc 100644
+--- a/django/utils/functional.py
++++ b/django/utils/functional.py
+@@ -343,6 +343,7 @@ class LazyObject:
+     __iter__ = new_method_proxy(iter)
+     __len__ = new_method_proxy(len)
+     __contains__ = new_method_proxy(operator.contains)
++    __conform__ = new_method_proxy(lambda self, protocol: self)
+ 
+ 
+ def unpickle_lazyobject(wrapped):",,,,,,,
+Extreme Bloat & Defensive Churn (Resolved),sphinx-doc__sphinx-8621,sphinx-doc/sphinx,<15 min fix,GPT-5.2 High,True,42.0,0.8531,['sphinx/builders/html/transforms.py'],['sphinx/builders/html/transforms.py'],2,121.0,,,,"diff --git a/sphinx/builders/html/transforms.py b/sphinx/builders/html/transforms.py
+--- a/sphinx/builders/html/transforms.py
++++ b/sphinx/builders/html/transforms.py
+@@ -37,7 +37,7 @@ class KeyboardTransform(SphinxPostTransform):
+     """"""
+     default_priority = 400
+     builders = ('html',)
+-    pattern = re.compile(r'(-|\+|\^|\s+)')
++    pattern = re.compile(r'(?<=.)(-|\+|\^|\s+)(?=.)')
+ 
+     def run(self, **kwargs: Any) -> None:
+         matcher = NodeMatcher(nodes.literal, classes=[""kbd""])","diff --git a/sphinx/builders/html/transforms.py b/sphinx/builders/html/transforms.py
+index c91da57e9..bde072ea1 100644
+--- a/sphinx/builders/html/transforms.py
++++ b/sphinx/builders/html/transforms.py
+@@ -8,8 +8,7 @@
+     :license: BSD, see LICENSE for details.
+ """"""
+ 
+-import re
+-from typing import Any, Dict
++from typing import Any, Dict, List, Tuple
+ 
+ from docutils import nodes
+ 
+@@ -34,29 +33,119 @@ class KeyboardTransform(SphinxPostTransform):
+             -
+             <literal class=""kbd"">
+                 x
++
++    The original implementation split keystrokes using a simplistic regexp,
++    treating all occurrences of ``-``, ``+`` and ``^`` as separators.  This
++    caused these characters to be misinterpreted when they are meant to denote
++    literal keystrokes.
+     """"""
++
+     default_priority = 400
+     builders = ('html',)
+-    pattern = re.compile(r'(-|\+|\^|\s+)')",60.5,30.0,0.0,,,,
+"Regression-Induced Near-Miss (All F2P Passed, P2P Broke)",psf__requests-2931,psf/requests,15 min - 1 hour,Gemini 3 Pro,False,45.0,3.0165,['requests/models.py'],"['requests/compat.py', 'requests/cookies.py', 'requests/models.py', 'requests/packages/urllib3/_collections.py', 'requests/sessions.py', 'requests/structures.py', 'requests/utils.py']",5,24.0,1.0,0.0,1.0,"diff --git a/requests/models.py b/requests/models.py
+--- a/requests/models.py
++++ b/requests/models.py
+@@ -81,7 +81,7 @@ def _encode_params(data):
+         """"""
+ 
+         if isinstance(data, (str, bytes)):
+-            return to_native_string(data)
++            return data
+         elif hasattr(data, 'read'):
+             return data
+         elif hasattr(data, '__iter__'):
+@@ -385,6 +385,9 @@ def prepare_url(self, url, params):
+             if isinstance(fragment, str):
+                 fragment = fragment.encode('utf-8')
+ 
++        if isinstance(params, (str, bytes)):
++            params = to_native_string(params)
++
+         enc_params = self._encode_params(params)
+         if enc_params:
+             if query:","diff --git a/requests/compat.py b/requests/compat.py
+index 70edff7..67b7bf3 100644
+--- a/requests/compat.py
++++ b/requests/compat.py
+@@ -40,6 +40,7 @@ if is_py2:
+     from Cookie import Morsel
+     from StringIO import StringIO
+     from .packages.urllib3.packages.ordered_dict import OrderedDict
++    from collections import MutableMapping, Mapping
+ 
+     builtin_str = str
+     bytes = str
+@@ -54,6 +55,7 @@ elif is_py3:
+     from http.cookies import Morsel
+     from io import StringIO
+     from collections import OrderedDict
++    from collections.abc import MutableMapping, Mapping
+ 
+     builtin_str = str
+     str = str
+diff --git a/requests/cookies.py b/requests/cookies.py
+index d61ec2d..ea85d14 100644
+--- a/requests/cookies.py
++++ b/requests/cookies.py
+@@ -9,7 +9,7 @@ requests.utils imports from here, so be careful with imports.
+ import copy
+ import time
+ import collections",,,,,,,
+0/12 Universally Unsolved Hard-Core Issue,sphinx-doc__sphinx-9229,sphinx-doc/sphinx,1-4 hours,All 12 Models (0/12 Resolved),,,,['sphinx/ext/autodoc/__init__.py'],,17,,,,,,,,,,16.75,123.6,1.0,"{'targeted_synthesis_failure': 6, 'localization_miss': 3, 'partial_loc_spillover': 2, 'empty_no_patch': 1}"

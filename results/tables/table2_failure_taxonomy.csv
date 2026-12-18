@@ -1,0 +1,14 @@
+run_id,model_short,unresolved_count,empty_no_patch_count,empty_no_patch_pct,missing_report_or_apply_fail_count,missing_report_or_apply_fail_pct,localization_miss_count,localization_miss_pct,regression_induced_count,regression_induced_pct,partial_loc_spillover_count,partial_loc_spillover_pct,targeted_synthesis_failure_count,targeted_synthesis_failure_pct,regression_with_f2p_pass_count,regression_with_full_f2p_count,tsf_partial_f2p_count
+20260217_mini-v2.0.0_minimax-2-5-high,MiniMax 2.5,121,7,5.79,0,0.0,21,17.36,22,18.18,32,26.45,39,32.23,14,11,7
+20260217_mini-v2.0.0_gemini-3-flash-high,Gemini 3 Flash,121,4,3.31,0,0.0,19,15.7,18,14.88,29,23.97,51,42.15,10,10,9
+20260217_mini-v2.0.0_claude-4-6-opus,Claude 4.6 Opus,122,8,6.56,0,0.0,14,11.48,19,15.57,26,21.31,55,45.08,12,9,11
+20260219_mini-v2.0.0_gpt-5-2-codex,GPT-5.2 Codex,136,0,0.0,0,0.0,21,15.44,25,18.38,30,22.06,60,44.12,13,10,13
+20260217_mini-v2.0.0_gpt-5-2-high,GPT-5.2 High,136,0,0.0,0,0.0,17,12.5,28,20.59,33,24.26,58,42.65,19,16,11
+20260217_mini-v2.0.0_glm-5-high,GLM-5,136,12,8.82,0,0.0,19,13.97,21,15.44,31,22.79,53,38.97,11,11,13
+20260217_mini-v2.0.0_claude-4-5-sonnet-high,Claude 4.5 Sonnet,143,1,0.7,1,0.7,24,16.78,24,16.78,38,26.57,55,38.46,14,12,8
+20260217_mini-v2.0.0_kimi-k2-5-high,Kimi K2.5,146,5,3.42,0,0.0,25,17.12,27,18.49,30,20.55,59,40.41,18,14,11
+20260226_mini-v2.0.0_gemini-3-pro-high,Gemini 3 Pro,147,25,17.01,0,0.0,20,13.61,23,15.65,26,17.69,53,36.05,18,14,13
+20260217_mini-v2.0.0_deepseek-3-2-high,DeepSeek 3.2,150,1,0.67,0,0.0,22,14.67,35,23.33,39,26.0,53,35.33,21,19,7
+20260217_mini-v2.0.0_claude-4-5-haiku-high,Claude 4.5 Haiku,165,1,0.61,0,0.0,29,17.58,28,16.97,39,23.64,68,41.21,19,14,14
+20260217_mini-v2.0.0_gpt-5-mini,GPT-5 Mini,219,22,10.05,0,0.0,40,18.26,52,23.74,26,11.87,79,36.07,25,22,11
+POOLED,All 12 Models (Pooled),1742,86,4.94,1,0.06,271,15.56,322,18.48,379,21.76,683,39.21,194,162,128

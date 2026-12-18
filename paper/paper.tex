@@ -1,0 +1,395 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1.0in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage[round]{natbib}
+\usepackage{hyperref}
+\usepackage{microtype}
+\usepackage{enumitem}
+\usepackage{xcolor}
+
+\definecolor{linkblue}{HTML}{14558F}
+\hypersetup{colorlinks=true,linkcolor=linkblue,citecolor=linkblue,urlcolor=linkblue}
+
+\pagestyle{plain}
+
+\begin{document}
+
+\noindent\rule{\textwidth}{1.4pt}\\[0.5em]
+{\Large\bfseries\raggedright Beyond Pass@1: A Scaffold-Controlled Empirical Audit of Failure Modes, Structural Divergence, and Trajectory Economics in AI Software Engineering\par}
+\vspace{0.8em}
+\begin{tabular}{@{}p{0.56\textwidth}p{0.41\textwidth}@{}}
+\textbf{Mbesa Lephoto} & \textbf{GitHub:} \href{https://github.com/ilikeapplesandbananas}{\texttt{https://github.com/ilikeapplesandbananas}} \\
+{\small BSc Information Technology (Software Engineering), Eduvos, Johannesburg, South Africa} & \textbf{Google Scholar:} \href{https://scholar.google.com/citations?user=VQpqvJ4AAAAJ&hl=en}{Profile} \\
+{\small \texttt{con-1522995-q3g8@vossie.net}} & \textbf{Date:} December 2026 \\
+\end{tabular}
+\par\vspace{0.4em}\noindent\rule{\textwidth}{0.5pt}
+
+\begin{abstract}
+\noindent Headline benchmark scores on SWE-bench Verified obscure how modern coding agents fail, what share of compute is spent on failed trajectories, and whether test-passing patches preserve software maintainability. To isolate foundation-model behavior from scaffold engineering confounds, we audit 6,000 trajectories across 12 frontier models (8 proprietary, 4 open-weights) running the identical minimalist bash-only harness (\texttt{mini-SWE-agent v2.0.0}, single attempt) on all 500 SWE-bench Verified tasks. Across 4,258 resolved runs (70.97\%), GPT-5 Mini (56.2\% at \$23.60) and open-weights MiniMax 2.5 (75.8\% at \$36.64) anchor the cost-accuracy Pareto frontier, with MiniMax 2.5 matching Gemini 3 Flash (\$177.98) and Claude 4.6 Opus (75.6\%, \$275.76) at 7.5x lower spend. Classifying all 1,742 unresolved runs into a mutually exclusive six-category taxonomy shows that zero of 5,998 evaluated patches fail \texttt{git apply}; instead, 39.2\% fail at targeted synthesis despite exact production-file localization, 18.5\% induce regressions on existing tests (162 of 322 pass every target bug test), and 21.8\% suffer partial localization or spillover. Among resolved patches, 15.52\% (661) structurally diverge from human fixes, including 2.82\% (120) with zero gold file overlap and a 2.7x bloat gap between GPT-5.2 High (24.45\%) and GPT-5.2 Codex (9.07\%) at identical 72.8\% Pass@1. Across 11 models with authentic per-instance telemetry ($N=5{,}500$), 38.23\% of spend (\$875.25 of \$2,289.59) is consumed by failed trajectories, which run 1.11x to 1.48x longer than successful runs (pooled Cliff's $\delta = 0.195$, $p < 10^{-12}$). All 12 models fail on a shared 58-issue hard core (11.6\%), whereas an oracle union reaches 88.4\% (442/500).\\[0.5em]
+\noindent\textbf{Keywords:} Automated Program Repair, AI Software Engineering, Coding Agents, SWE-bench Verified, Patch Quality, Overfitting, Trajectory Economics
+\end{abstract}
+
+\section{Introduction}
+Automated software engineering has progressed from single-function code completion to autonomous repository agents capable of diagnosing issues, editing multiple files, and executing test suites inside containers \citep{jimenez2024swebench,yang2024sweagent,wang2025openhands}. On SWE-bench Verified \citep{chowdhury2024swebenchverified}, frontier models now exceed 75\% Pass@1 resolution. Yet headline pass rates obscure three operational concerns for software engineering teams, benchmark maintainers, and reliability researchers. First, public leaderboards conflate foundation-model capability with scaffold tooling such as AST search, retry loops, and specialized edit commands \citep{zhang2024autocoderover,xia2024agentless}. Second, classical automated program repair (APR) studies demonstrated that test-passing patches are often plausible workarounds that overfit weak suites \citep{qi2015plausibility,smith2015cure,legoues2019apr}, a concern recently confirmed on SWE-bench \citep{wang2025patchdiff,yu2025utboost}. Third, multi-turn agents incur large inference costs when stuck in unproductive loops \citep{liu2020efficiency}.
+
+We hold the scaffold completely fixed by auditing 6,000 trajectories across 12 frontier models executed under the identical minimalist bash-only harness, \texttt{mini-SWE-agent v2.0.0} \citep{lieret2025minisweagent}, across all 500 SWE-bench Verified tasks. We examine four research questions:
+\begin{itemize}[leftmargin=*,nosep]
+  \item \textbf{RQ1 (Failure Anatomy):} Where do coding agents fail along the pipeline from patch formatting and file localization to regression avoidance and targeted synthesis?
+  \item \textbf{RQ2 (Structural Divergence):} How often do test-passing patches diverge from human commits in file scope, line churn, branch additions, defensive guards, and test boundaries?
+  \item \textbf{RQ3 (Trajectory Economics):} What fraction of compute and spend funds failed runs, and how do uniform versus model-calibrated early-stopping caps shift the cost-retention frontier?
+  \item \textbf{RQ4 (Complementarity and Predictors):} To what degree do frontier models fail on a shared hard core, and which issue or trajectory variables predict failure and structural divergence?
+\end{itemize}
+
+\section{Background and related work}
+Early APR evaluations showed that generate-and-validate patches frequently pass test suites by deleting functionality or inserting brittle special cases \citep{qi2015plausibility,smith2015cure,legoues2019apr}, while weak localization wastes search budgets on irrelevant files \citep{liu2020efficiency}. In the LLM agent era, frameworks such as SWE-agent \citep{yang2024sweagent}, AutoCodeRover \citep{zhang2024autocoderover}, Agentless \citep{xia2024agentless}, and OpenHands \citep{wang2025openhands} introduced diverse retrieval interfaces, making cross-model comparisons difficult. Separately, patch audits on SWE-bench revealed specification gaps and semantic discrepancies among test-passing solutions \citep{wang2025patchdiff,yu2025utboost}, while contamination studies raised questions regarding benchmark memory \citep{zhang2025swebenchlive,prathifkumar2025memory}. Unlike scaffold-heterogeneous leaderboards, our audit isolates foundation-model behavior under identical bash-only execution across 12 models.
+
+\section{Experimental design and definitions}
+\subsection{Data sources and scaffold control}
+All trajectories run \texttt{mini-SWE-agent v2.0.0} \citep{lieret2025minisweagent} with a bash-only terminal tool in a single attempt. Eight runs are proprietary (Claude 4.6 Opus, Claude 4.5 Sonnet, Claude 4.5 Haiku, GPT-5.2 High, GPT-5.2 Codex, GPT-5 Mini, Gemini 3 Flash, Gemini 3 Pro) and four are open-weights (MiniMax 2.5, GLM-5, Kimi K2.5, DeepSeek 3.2). We fetch all 6,000 \texttt{patch.diff} and \texttt{report.json} artifacts directly from the official SWE-bench S3 archive and pair them with official human gold patches and \texttt{FAIL\_TO\_PASS}/\texttt{PASS\_TO\_PASS} ground truth. Resolution rates use Wilson 95\% confidence intervals \citep{wilson1927probable}:
+\begin{equation}
+  \text{CI}_{95\%}(\hat{p}) = \frac{\hat{p} + \frac{z^2}{2n} \pm z\sqrt{\frac{\hat{p}(1-\hat{p})}{n} + \frac{z^2}{4n^2}}}{1 + \frac{z^2}{n}}, \qquad z = 1.96.
+\end{equation}
+
+Our ingestion checks revealed four upstream telemetry anomalies in public archives: (i) two missing \texttt{report.json} files on Claude 4.5 Sonnet; (ii) mixed wrapped and flat \texttt{report.json} schemas (492 vs. 5,506); (iii) corrupted all-false \texttt{resolved} booleans in the GitHub summary of Gemini 3 Pro despite S3 logs confirming 353/500 passes; and (iv) duplicated \texttt{gpt-5-2-high} trajectory files uploaded under \texttt{gpt-5-2-codex/trajs/}. Accordingly, we report 12-model patch and taxonomy metrics ($N=6{,}000$), Codex aggregate spend (\$224.71) from verified YAML logs, and per-instance trajectory economics on the 11 uncorrupted telemetry runs ($N=5{,}500$).
+
+\subsection{Formal failure taxonomy and structural metrics}
+Let $\mathcal{F}_A^{\text{prod}}(m,i)$ and $\mathcal{F}_G^{\text{prod}}(i)$ denote the production Python files modified by agent $m$ and human fix on issue $i$. Precision, recall, and Jaccard file localization overlap are:
+\begin{equation}
+  P_{\text{file}} = \frac{|\mathcal{F}_A^{\text{prod}} \cap \mathcal{F}_G^{\text{prod}}|}{|\mathcal{F}_A^{\text{prod}}|}, \quad
+  R_{\text{file}} = \frac{|\mathcal{F}_A^{\text{prod}} \cap \mathcal{F}_G^{\text{prod}}|}{|\mathcal{F}_G^{\text{prod}}|}, \quad
+  J_{\text{file}} = \frac{|\mathcal{F}_A^{\text{prod}} \cap \mathcal{F}_G^{\text{prod}}|}{|\mathcal{F}_A^{\text{prod}} \cup \mathcal{F}_G^{\text{prod}}|}.
+\end{equation}
+Each unresolved run ($n=1{,}742$) maps onto a mutually exclusive piecewise predicate (Definition 1):
+\begin{equation}
+  C(m,i) =
+  \begin{cases}
+    \text{Empty / No Patch}, & \text{if } \text{patch} = \varnothing, \\
+    \text{Missing Report / Apply Fail}, & \text{if } \neg \text{report} \lor \neg \text{applied}, \\
+    \text{Localization Miss}, & \text{if } |\mathcal{F}_A^{\text{prod}} \cap \mathcal{F}_G^{\text{prod}}| = 0, \\
+    \text{Regression-Induced}, & \text{if } |\mathcal{P}_{\text{fail}}| > 0, \\
+    \text{Partial Loc. / Spillover}, & \text{if } J_{\text{file}} < 1, \\
+    \text{Targeted Synthesis Failure}, & \text{otherwise}.
+  \end{cases}
+\end{equation}
+On resolved patches ($n=4{,}258$), we measure production churn ratio and added branch tokens \citep{mccabe1976complexity}:
+\begin{equation}
+  r_{\text{churn}}(m,i) = \frac{\text{Churn}_A^{\text{prod}}(m,i)}{\max(1, \text{Churn}_G^{\text{prod}}(i))},
+\end{equation}
+\begin{equation}
+  \Delta\text{CC}_{\text{add}} = \sum_{\ell \in \text{added}} \mathbb{I}[\ell \text{ introduces } \texttt{if}/\texttt{elif}/\texttt{for}/\texttt{while}/\texttt{except}/\text{boolean op}].
+\end{equation}
+We define composite structural divergence (Definition 2) as:
+\begin{equation}
+  D_{\text{struct}}(m,i) = \mathbb{I}\Big[(P_{\text{file}} = 0) \lor (P_{\text{file}} < 1) \lor (r_{\text{churn}} \ge 3 \land \text{Churn}_A^{\text{prod}} \ge 15) \lor (|\mathcal{F}_A^{\text{test}} \setminus \mathcal{F}_G^{\text{test}}| > 0)\Big].
+\end{equation}
+Group differences use Mann-Whitney U, paired Wilcoxon signed-rank tests, Cliff's $\delta$ \citep{cliff1993dominance}, Benjamini-Hochberg FDR control \citep{benjamini1995fdr}, and Cohen's $\kappa$ \citep{cohen1960kappa}.
+
+\subsection{Counterfactual early-stopping policies}
+For trajectory $(m,i)$ with authentic call count $t_{m,i}$ and cost $c_{m,i}$, a uniform step cap $T_{\max}$ yields pro-rata cost $\tilde{c}_{m,i} = c_{m,i}\min(1, T_{\max}/\max(1,t_{m,i}))$. Because models differ widely in native verbosity, we also evaluate a model-calibrated policy scaled to each model's baseline resolved median $\tilde{T}_{\text{res}}^{(m)}$:
+\begin{equation}
+  R_{\text{ret}}(T) = \frac{\sum_{m,i} \mathbb{I}[y_{m,i}=1 \land t_{m,i} \le T]}{\sum_{m,i} y_{m,i}}, \qquad
+  S_{\text{calls}}(T) = 1 - \frac{\sum_{m,i} \min(t_{m,i}, T)}{\sum_{m,i} t_{m,i}},
+\end{equation}
+\begin{equation}
+  T_{\max}^{(m)}(\alpha) = \max\Big(1,\; \operatorname{round}\big(\alpha \cdot \tilde{T}_{\text{res}}^{(m)}\big)\Big), \qquad \alpha \in \{1.0, 1.25, 1.5, \dots, 4.0\}.
+\end{equation}
+Finally, we fit standardized multivariable logistic regressions ($z_k = (x_k - \mu_k)/\sigma_k$) predicting unresolved failure (Model A, $N=6{,}000$) and structural divergence (Model B, $N=3{,}894$) using 5-fold stratified cross-validation:
+\begin{equation}
+  \operatorname{logit}\,\Pr(Y_{m,i}=1 \mid \mathbf{z}_{m,i}) = \beta_0 + \sum_{k=1}^{K} \beta_k z_{k,m,i} + \mathbf{u}_m,
+\end{equation}
+where $\mathbf{u}_m$ absorbs model-level fixed effects.
+
+\section{Empirical results}
+\subsection{Model leaderboard and cost-accuracy Pareto frontier}
+Across 6,000 runs, agents resolve 4,258 issues (70.97\%) at total cost \$2,514.28. Open-weights models achieve 72.35\% pooled Pass@1 versus 70.28\% for proprietary models. Only GPT-5 Mini (56.2\%, \$23.60) and MiniMax 2.5 (75.8\%, \$36.64) sit on the cost-accuracy Pareto frontier (Table~\ref{tab:leaderboard}, Figure~\ref{fig:pareto}). MiniMax 2.5 ties Gemini 3 Flash (\$177.98) and matches Claude 4.6 Opus (75.6\%, \$275.76) at 7.5x lower total cost.
+
+\begin{table}[t]
+\centering
+\caption{Model leaderboard, inference economics, and effort-failure split across 12 frontier models (500 instances each). Dagger ($\dagger$) marks cost-accuracy Pareto optimality. Asterisk ($^*$) marks GPT-5.2 Codex aggregate YAML telemetry.}
+\label{tab:leaderboard}
+\scriptsize
+\begin{tabular}{llrrrrrrr}
+\toprule
+Model & License & Pass@1 ($n$) & 95\% Wilson CI & Spend & \$/Resolved & Fail Spend & Mean Calls & Med. R/U \\
+\midrule
+MiniMax 2.5$^\dagger$ & Open-Weights & 75.8\% (379) & [71.9, 79.3] & \$36.64 & \$0.097 & 37.7\% & 60.5 & 46 / 67 \\
+Gemini 3 Flash & Proprietary & 75.8\% (379) & [71.9, 79.3] & \$177.98 & \$0.470 & 27.6\% & 56.1 & 52 / 58 \\
+Claude 4.6 Opus & Proprietary & 75.6\% (378) & [71.7, 79.2] & \$275.76 & \$0.730 & 38.8\% & 28.9 & 21 / 31 \\
+GPT-5.2 Codex & Proprietary & 72.8\% (364) & [68.7, 76.5] & \$224.71 & \$0.617 & N/A$^*$ & 28.1 & N/A$^*$ \\
+GPT-5.2 High & Proprietary & 72.8\% (364) & [68.7, 76.5] & \$236.78 & \$0.650 & 38.3\% & 35.0 & 28 / 38 \\
+GLM-5 & Open-Weights & 72.8\% (364) & [68.7, 76.5] & \$267.19 & \$0.734 & 42.2\% & 76.2 & 60 / 86 \\
+Claude 4.5 Sonnet & Proprietary & 71.4\% (357) & [67.3, 75.2] & \$328.95 & \$0.921 & 37.2\% & 48.3 & 42 / 53 \\
+Kimi K2.5 & Open-Weights & 70.8\% (354) & [66.7, 74.6] & \$73.28 & \$0.207 & 41.8\% & 51.2 & 42 / 56 \\
+Gemini 3 Pro & Proprietary & 70.6\% (353) & [66.5, 74.4] & \$480.01 & \$1.360 & 36.0\% & 51.3 & 46 / 51 \\
+DeepSeek 3.2 & Open-Weights & 70.0\% (350) & [65.8, 73.8] & \$223.92 & \$0.640 & 40.3\% & 88.5 & 79 / 95 \\
+Claude 4.5 Haiku & Proprietary & 67.0\% (335) & [62.8, 71.0] & \$165.46 & \$0.494 & 44.2\% & 66.2 & 55 / 74 \\
+GPT-5 Mini$^\dagger$ & Proprietary & 56.2\% (281) & [51.8, 60.5] & \$23.60 & \$0.084 & 54.4\% & 20.3 & 16 / 20 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=0.92\textwidth]{../results/figures/fig1_pareto_frontier.pdf}
+  \caption{Cost-accuracy Pareto frontier and trajectory efficiency across 12 models. Only GPT-5 Mini and MiniMax 2.5 are non-dominated.}
+  \label{fig:pareto}
+\end{figure}
+
+\subsection{RQ1: Six-category failure taxonomy}
+Across 1,742 unresolved runs, zero of 5,998 evaluated patches fail \texttt{git apply} (only two Claude 4.5 Sonnet runs lacked S3 reports). Syntax formatting is effectively solved; instead, 39.2\% fail during targeted synthesis after exact production-file localization ($J_{\text{file}}=1.0$), 18.5\% induce regressions (162 of 322 passing 100\% of \texttt{FAIL\_TO\_PASS} tests), and 21.8\% involve partial localization or spillover (Table~\ref{tab:taxonomy}, Figure~\ref{fig:taxonomy}). Across difficulty tiers, Pass@1 falls from 84.5\% (<15 min fixes) to 25.0\% (>4 hour fixes); partial localization and spillover surge over sevenfold from 12.8\% to 92.6\%, while single-target synthesis failures fall from 50.6\% to 7.4\%.
+
+\begin{table}[t]
+\centering
+\caption{Mutually exclusive six-category failure taxonomy (\% of unresolved runs per model and pooled).}
+\label{tab:taxonomy}
+\scriptsize
+\begin{tabular}{lrrrrrrr}
+\toprule
+Model & Unres. & Empty & Apply/Rpt & Loc. Miss & Regress. & Partial Loc. & Synth. Fail \\
+\midrule
+MiniMax 2.5 & 121 & 5.8\% & 0.00\% & 17.4\% & 18.2\% & 26.4\% & 32.2\% \\
+Gemini 3 Flash & 121 & 3.3\% & 0.00\% & 15.7\% & 14.9\% & 24.0\% & 42.1\% \\
+Claude 4.6 Opus & 122 & 6.6\% & 0.00\% & 11.5\% & 15.6\% & 21.3\% & 45.1\% \\
+GPT-5.2 Codex & 136 & 0.0\% & 0.00\% & 15.4\% & 18.4\% & 22.1\% & 44.1\% \\
+GPT-5.2 High & 136 & 0.0\% & 0.00\% & 12.5\% & 20.6\% & 24.3\% & 42.6\% \\
+GLM-5 & 136 & 8.8\% & 0.00\% & 14.0\% & 15.4\% & 22.8\% & 39.0\% \\
+Claude 4.5 Sonnet & 143 & 0.7\% & 0.70\% & 16.8\% & 16.8\% & 26.6\% & 38.5\% \\
+Kimi K2.5 & 146 & 3.4\% & 0.00\% & 17.1\% & 18.5\% & 20.6\% & 40.4\% \\
+Gemini 3 Pro & 147 & 17.0\% & 0.00\% & 13.6\% & 15.7\% & 17.7\% & 36.0\% \\
+DeepSeek 3.2 & 150 & 0.7\% & 0.00\% & 14.7\% & 23.3\% & 26.0\% & 35.3\% \\
+Claude 4.5 Haiku & 165 & 0.6\% & 0.00\% & 17.6\% & 17.0\% & 23.6\% & 41.2\% \\
+GPT-5 Mini & 219 & 10.1\% & 0.00\% & 18.3\% & 23.7\% & 11.9\% & 36.1\% \\
+\textbf{Pooled (12 Models)} & 1742 & 4.9\% & 0.06\% & 15.6\% & 18.5\% & 21.8\% & 39.2\% \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=0.95\textwidth]{../results/figures/fig2_failure_taxonomy.pdf}
+  \caption{(A) Mutually exclusive failure breakdown by model. (B) Resolution rate and failure shift across human difficulty tiers.}
+  \label{fig:taxonomy}
+\end{figure}
+
+\subsection{RQ2: Structural divergence among test-passing patches}
+Among 4,258 resolved runs, 15.52\% (661) exhibit structural divergence from human fixes (Table~\ref{tab:divergence}, Figure~\ref{fig:divergence}). In particular, 120 test-passing patches (2.82\%) touch zero gold files, while agent patches inflate production churn by 3x or more in 8.92\% of resolved runs and add excess defensive guards (\texttt{try/except} or runtime type checks) in 15.85\%. Agents added broad \texttt{except Exception} or bare \texttt{except:} handlers in 40 resolved patches versus 0 human gold fixes. At an identical 72.8\% Pass@1, GPT-5.2 High shows 24.45\% extreme bloat versus 9.07\% for GPT-5.2 Codex ($\delta = +0.098$). Paired Wilcoxon tests confirm statistically significant agent differences across all 8 AST and diff metrics after Benjamini-Hochberg correction (six reach $q_{\text{BH}} < 10^{-12}$, diff hunks give $q_{\text{BH}} = 1.1 \times 10^{-9}$, and files modified gives $q_{\text{BH}} = 0.0481$, Table~\ref{tab:paired}).
+
+\begin{table}[t]
+\centering
+\caption{Structural divergence metrics across 4,258 resolved runs, with paired agent-vs-gold churn Wilcoxon BH $q$-values.}
+\label{tab:divergence}
+\scriptsize
+\begin{tabular}{lrrrrrrrrr}
+\toprule
+Model & Res. & 0-Overlap & Spillover & $\ge$3x Bloat & Def. Excess & Test Leak & Any Div. & Churn Med (p90) & $\delta$ ($q_{\text{BH}}$) \\
+\midrule
+MiniMax 2.5 & 379 & 2.90\% & 6.3\% & 5.8\% & 12.1\% & 0.00\% & 11.1\% & 1.00x (2.53x) & -0.049 (0.1225) \\
+Gemini 3 Flash & 379 & 2.90\% & 9.8\% & 5.0\% & 14.8\% & 0.00\% & 13.5\% & 1.00x (3.35x) & +0.011 (0.9129) \\
+Claude 4.6 Opus & 378 & 2.91\% & 5.6\% & 4.0\% & 9.8\% & 0.00\% & 9.0\% & 1.00x (2.00x) & -0.097 (0.0023) \\
+GPT-5.2 Codex & 364 & 1.92\% & 6.0\% & 9.1\% & 15.4\% & 0.00\% & 13.7\% & 1.00x (4.00x) & +0.098 (0.0119) \\
+GPT-5.2 High & 364 & 2.47\% & 10.7\% & 24.4\% & 28.0\% & 0.00\% & 29.9\% & 1.86x (10.45x) & +0.417 ($< 10^{-12}$) \\
+GLM-5 & 364 & 3.85\% & 11.0\% & 9.6\% & 12.9\% & 0.00\% & 18.4\% & 1.00x (3.90x) & +0.032 (0.1047) \\
+Claude 4.5 Sonnet & 357 & 3.36\% & 7.8\% & 7.0\% & 13.2\% & 0.00\% & 13.7\% & 1.00x (3.57x) & +0.060 (0.0645) \\
+Kimi K2.5 & 354 & 3.11\% & 6.5\% & 6.2\% & 13.0\% & 0.56\% & 11.9\% & 1.00x (2.62x) & -0.059 (0.0704) \\
+Gemini 3 Pro & 353 & 2.27\% & 8.2\% & 5.4\% & 13.0\% & 1.42\% & 12.2\% & 1.00x (2.39x) & -0.084 (0.0109) \\
+DeepSeek 3.2 & 350 & 3.14\% & 11.4\% & 11.7\% & 19.1\% & 2.29\% & 22.9\% & 1.00x (5.00x) & +0.130 ($7.9 \times 10^{-5}$) \\
+Claude 4.5 Haiku & 335 & 2.69\% & 9.0\% & 6.9\% & 16.7\% & 1.79\% & 15.5\% & 1.00x (3.22x) & +0.048 (0.0645) \\
+GPT-5 Mini & 281 & 2.14\% & 3.6\% & 13.2\% & 24.6\% & 0.00\% & 14.9\% & 2.00x (6.00x) & +0.434 ($< 10^{-12}$) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[t]
+\centering
+\caption{Pooled paired agent-versus-gold patch comparisons across all 4,258 resolved runs.}
+\label{tab:paired}
+\small
+\begin{tabular}{lrrrr}
+\toprule
+Metric & Gold Med. (Mean) & Agent Med. (Mean) & Cliff's $\delta$ & Wilcoxon $q_{\text{BH}}$ \\
+\midrule
+Production Line Churn & 5.0 (10.14) & 6.0 (11.67) & +0.070 & $< 10^{-12}$ \\
+Production Lines Added & 4.0 (6.77) & 5.0 (9.13) & +0.105 & $< 10^{-12}$ \\
+Production Lines Deleted & 1.0 (3.37) & 1.0 (2.53) & -0.069 & $< 10^{-12}$ \\
+Production Diff Hunks & 1.0 (2.04) & 1.0 (1.83) & -0.025 & $1.1 \times 10^{-9}$ \\
+Production Files Modified & 1.0 (1.13) & 1.0 (1.15) & +0.006 & 0.0481 \\
+Added Branch Tokens (Delta CC) & 1.0 (1.52) & 1.0 (2.25) & +0.126 & $< 10^{-12}$ \\
+Added Try/Except Statements & 0.0 (0.08) & 0.0 (0.20) & +0.031 & $< 10^{-12}$ \\
+Added Runtime Type Guards & 0.0 (0.24) & 0.0 (0.45) & +0.057 & $< 10^{-12}$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=0.95\textwidth]{../results/figures/fig3_structural_divergence.pdf}
+  \caption{(A) Gold vs. agent production churn distributions. (B) Multi-dimensional structural divergence heatmap by model.}
+  \label{fig:divergence}
+\end{figure}
+
+\subsection{RQ3: Trajectory economics, effort-failure inversion, and step-cap policies}
+Across the 11 uncorrupted telemetry models ($N=5{,}500$), failed trajectories burn \$875.25 of \$2,289.59 (38.23\% of spend) and 34.39\% of all API calls. In every model without exception, unresolved trajectories run 1.11x to 1.48x longer than resolved runs (Table~\ref{tab:efi}, Figure~\ref{fig:effort}). Uniform static step caps penalize verbose reasoners unevenly: at $T_{\max}=50$, GPT-5 Mini retains 99.64\% of wins whereas DeepSeek 3.2 retains only 7.71\%. By contrast, model-calibrated caps $T_{\max}^{(m)} = \alpha \cdot \tilde{T}_{\text{res}}^{(m)}$ equalize impact across verbosity regimes, preserving 83.38\% of wins at $\alpha=1.5$ (12.67\% pro-rata cost saved) and 94.32\% at $\alpha=2.0$ (Table~\ref{tab:stopping}).
+
+\begin{table}[t]
+\centering
+\caption{Per-model effort-failure inversion across all 11 authentic-telemetry models ($N=5{,}500$, Mann-Whitney U with BH FDR).}
+\label{tab:efi}
+\scriptsize
+\begin{tabular}{lrrrrr}
+\toprule
+Model & Med. Calls Res. [IQR] & Med. Calls Unres. [IQR] & Unres./Res. Ratio & Cliff's $\delta$ & MWU $q_{\text{BH}}$ \\
+\midrule
+MiniMax 2.5 & 46 [33.0, 66.0] & 67.0 [51.0, 88.0] & 1.46x & +0.4144 & $2.4 \times 10^{-11}$ \\
+Gemini 3 Flash & 52 [42.0, 64.0] & 58.0 [47.0, 70.0] & 1.11x & +0.1743 & 0.0043 \\
+Claude 4.6 Opus & 21 [14.0, 32.75] & 31.0 [22.0, 50.0] & 1.48x & +0.3631 & $2.5 \times 10^{-9}$ \\
+GPT-5.2 High & 28 [21.0, 40.0] & 37.5 [27.0, 53.0] & 1.34x & +0.3236 & $3.1 \times 10^{-8}$ \\
+GLM-5 & 60 [44.75, 82.0] & 86.5 [61.75, 124.25] & 1.44x & +0.4102 & $9.0 \times 10^{-12}$ \\
+Claude 4.5 Sonnet & 42 [34.0, 53.0] & 53.0 [42.0, 64.5] & 1.26x & +0.3641 & $4.2 \times 10^{-10}$ \\
+Kimi K2.5 & 42 [29.0, 57.0] & 56.0 [38.25, 78.5] & 1.33x & +0.3254 & $1.4 \times 10^{-8}$ \\
+Gemini 3 Pro & 46 [37.0, 58.0] & 51.0 [40.0, 65.0] & 1.11x & +0.1428 & 0.0118 \\
+DeepSeek 3.2 & 79 [63.0, 98.0] & 95.0 [78.25, 120.0] & 1.20x & +0.3446 & $1.8 \times 10^{-9}$ \\
+Claude 4.5 Haiku & 55 [42.0, 74.0] & 74.0 [60.0, 95.0] & 1.34x & +0.4041 & $2.2 \times 10^{-12}$ \\
+GPT-5 Mini & 16 [13.0, 21.0] & 20.0 [16.0, 28.0] & 1.25x & +0.3509 & $4.2 \times 10^{-11}$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[t]
+\centering
+\caption{Counterfactual step-cap policy comparison: uniform ($T_{\max}$) vs. model-calibrated ($\alpha \cdot \tilde{T}_{\text{res}}^{(m)}$) caps ($N=5{,}500$).}
+\label{tab:stopping}
+\small
+\begin{tabular}{lrrrrrr}
+\toprule
+Policy & Retained Res. & Eff. Pass@1 & Retention (\%) & Calls Saved & Pro-Rata Saved & Cost Total \\
+\midrule
+Uniform $T_{\max}=25$ & 780 & 14.18\% & 20.03\% & 55.48\% & 54.54\% & \$1,040.91 \\
+Uniform $T_{\max}=30$ & 1,091 & 19.84\% & 28.02\% & 48.07\% & 46.87\% & \$1,216.47 \\
+Uniform $T_{\max}=40$ & 1,721 & 31.29\% & 44.20\% & 35.31\% & 33.71\% & \$1,517.87 \\
+Uniform $T_{\max}=50$ & 2,310 & 42.00\% & 59.32\% & 25.35\% & 23.76\% & \$1,745.53 \\
+Uniform $T_{\max}=60$ & 2,809 & 51.07\% & 72.14\% & 17.99\% & 16.74\% & \$1,906.30 \\
+Uniform $T_{\max}=75$ & 3,281 & 59.65\% & 84.26\% & 10.74\% & 10.07\% & \$2,058.99 \\
+Uniform $T_{\max}=100$ & 3,687 & 67.04\% & 94.68\% & 4.67\% & 4.48\% & \$2,187.06 \\
+Uniform $T_{\max}=150$ & 3,869 & 70.35\% & 99.36\% & 1.11\% & 1.08\% & \$2,264.75 \\
+Uncapped & 3,894 & 70.80\% & 100.00\% & 0.00\% & 0.00\% & \$2,289.59 \\
+\midrule
+Calibrated $\alpha=1.00$ (range 16--79) & 1,991 & 36.20\% & 51.13\% & 25.39\% & 28.79\% & \$1,630.41 \\
+Calibrated $\alpha=1.50$ (range 24--118) & 3,247 & 59.04\% & 83.38\% & 10.03\% & 12.67\% & \$1,999.45 \\
+Calibrated $\alpha=2.00$ (range 32--158) & 3,673 & 66.78\% & 94.32\% & 4.37\% & 5.94\% & \$2,153.56 \\
+Calibrated $\alpha=2.25$ (range 36--178) & 3,755 & 68.27\% & 96.43\% & 3.01\% & 4.12\% & \$2,195.18 \\
+Calibrated $\alpha=3.00$ (range 48--237) & 3,858 & 70.15\% & 99.08\% & 1.01\% & 1.36\% & \$2,258.48 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=0.95\textwidth]{../results/figures/fig4_effort_failure_and_stopping.pdf}
+  \caption{(A) Universal effort-failure inversion across all 11 authentic-telemetry models. (B) Uniform vs. model-calibrated stopping frontiers.}
+  \label{fig:effort}
+\end{figure}
+
+\subsection{RQ4: Cross-model complementarity, repository stratification, and failure predictors}
+Average pairwise inter-model agreement is Cohen's $\kappa = 0.642$. While 199/500 issues (39.8\%) are solved unanimously by all 12 models, an oracle union reaches 88.4\% (442/500) and 58 issues (11.6\%) form a shared hard core where zero models pass (Figure~\ref{fig:agreement}). Across repositories (Table~\ref{tab:repos}), resolution ranges from 85.16\% on \texttt{scikit-learn} down to 22.50\% on \texttt{pylint}, while \texttt{requests} exhibits 40.00\% structural divergence. Multivariable logistic regressions (Figure~\ref{fig:predictors}, Appendix Table~\ref{tab:logreg}) show that failure is driven by human difficulty tier ($\text{OR}=1.51$), target test count ($\text{OR}=1.37$), multi-file patches ($\text{OR}=1.32$), and log gold churn ($\text{OR}=1.37$, 5-fold CV AUC $= 0.7663$), whereas structural divergence among resolved runs is overwhelmingly predicted by log API calls ($\text{OR}=3.96$, $q_{\text{BH}} < 10^{-12}$, CV AUC $= 0.7595$).
+
+\begin{table}[t]
+\centering
+\caption{Cross-repository stratification across all 12 SWE-bench Verified Python repositories.}
+\label{tab:repos}
+\small
+\begin{tabular}{lrrrrr}
+\toprule
+Repository & Instances & Pass@1 (\%) & Mean Cost (11m) & Med. Churn Ratio & Any Divergence \\
+\midrule
+\texttt{pallets/flask} & 1 & 100.00\% & \$0.2131 & 1.00x & 0.00\% \\
+\texttt{scikit-learn/scikit-learn} & 32 & 85.16\% & \$0.4033 & 1.00x & 5.81\% \\
+\texttt{pydata/xarray} & 22 & 76.52\% & \$0.3987 & 1.00x & 22.28\% \\
+\texttt{django/django} & 231 & 75.43\% & \$0.3865 & 1.00x & 13.53\% \\
+\texttt{psf/requests} & 8 & 72.92\% & \$0.3725 & 1.75x & 40.00\% \\
+\texttt{pytest-dev/pytest} & 19 & 72.81\% & \$0.3504 & 1.00x & 13.25\% \\
+\texttt{matplotlib/matplotlib} & 34 & 66.42\% & \$0.4509 & 1.00x & 23.25\% \\
+\texttt{sympy/sympy} & 75 & 66.33\% & \$0.4222 & 1.00x & 17.42\% \\
+\texttt{sphinx-doc/sphinx} & 44 & 66.29\% & \$0.5242 & 1.00x & 17.71\% \\
+\texttt{astropy/astropy} & 22 & 51.89\% & \$0.4761 & 1.00x & 18.98\% \\
+\texttt{mwaskom/seaborn} & 2 & 33.33\% & \$0.6296 & 1.50x & 25.00\% \\
+\texttt{pylint-dev/pylint} & 10 & 22.50\% & \$0.5536 & 1.43x & 25.93\% \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=0.95\textwidth]{../results/figures/fig5_model_agreement_and_hardcore.pdf}
+  \caption{(A) Pairwise Cohen's $\kappa$ agreement matrix. (B) Solve-count distribution, 88.4\% oracle union, and 58-issue hard core.}
+  \label{fig:agreement}
+\end{figure}
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=0.95\textwidth]{../results/figures/fig6_failure_predictors.pdf}
+  \caption{Standardized odds ratios (95\% Wald CI) for Model A (unresolved failure) and Model B (structural divergence).}
+  \label{fig:predictors}
+\end{figure}
+
+\subsection{Qualitative side-by-side patch case studies}
+Four authentic-telemetry trajectories illustrate concrete mechanisms behind these aggregate metrics:
+\begin{itemize}[leftmargin=*,nosep]
+  \item \textbf{Case 1 (\texttt{django\_\_django-13297}, DeepSeek 3.2, 71 calls, \$0.2549):} Passed all tests with zero file overlap. The human fix wraps context kwargs in \texttt{django/views/generic/base.py} (5 churn lines) using \texttt{lazy(..., type(value))()}, whereas the agent left \texttt{base.py} untouched and added a SQLite \texttt{\_\_conform\_\_} proxy inside \texttt{django/utils/functional.py}.
+  \item \textbf{Case 2 (\texttt{sphinx-doc\_\_sphinx-8621}, GPT-5.2 High, 42 calls, \$0.8531):} Passed all tests with 60.5x bloat (121 churn lines and +30 branch tokens vs. the human 2-line lookaround regex edit in \texttt{sphinx/builders/html/transforms.py}).
+  \item \textbf{Case 3 (\texttt{psf\_\_requests-2931}, Gemini 3 Pro, 45 calls, \$3.0165):} Passed 1/1 target \texttt{FAIL\_TO\_PASS} test across 7 modified files (24 vs. 5 churn lines) yet failed 1 \texttt{PASS\_TO\_PASS} regression check.
+  \item \textbf{Case 4 (\texttt{sphinx-doc\_\_sphinx-9229}, 0/12 Hard Core):} All 12 models failed on this multi-file issue (\$16.75 across 11 telemetry models, averaging 123.6 calls per attempt).
+\end{itemize}
+
+\section{Implications, surprises, and threats to validity}
+First, reward models and CI pipelines should penalize churn inflation, extraneous file edits, and broad exception handlers rather than binary test pass alone, given the 2.7x bloat split between GPT-5.2 Codex and GPT-5.2 High at identical Pass@1. Second, deployment routers should use model-calibrated alarms ($T_{\max}^{(m)} \approx 2.0\,\tilde{T}_{\text{res}}^{(m)}$) and cross-model escalation instead of uniform step caps. Three initial expectations failed empirically: open-weights MiniMax 2.5 matched top proprietary Pass@1 at 7.5x lower spend than Opus, zero patches failed \texttt{git apply}, and uniform $T_{\max}=50$ devastated verbose models. Limitations include static structural proxies relative to human commits, linear pro-rata cost scaling without prompt-cache nonlinearities, exclusion of Codex from per-instance trajectory distributions due to duplicated S3 logs, and restriction to 12 Python repositories under one bash-only harness.
+
+\section{Open problems and future work}
+Four research questions emerge directly from this audit:
+\begin{itemize}[leftmargin=*,nosep]
+  \item \textbf{Q1 (Minimal-Diff RL Objectives):} Can length- and AST-regularized reinforcement learning preserve Pass@1 while eliminating the 15.52\% structural divergence gap?
+  \item \textbf{Q2 (Dynamic Hazard-Based Early Stopping):} Can online trajectory classifiers using edit-churn velocity and test-output entropy beat fixed $\alpha$-multipliers on the cost-retention curve?
+  \item \textbf{Q3 (Breaking the 58-Issue Hard Core):} Why do 11.6\% of verified tasks resist all 12 frontier models simultaneously under bash-only execution?
+  \item \textbf{Q4 (Immutable Sandboxes and Archive Linters):} Automated schema validators and read-only test mounts should become mandatory in future benchmark releases.
+\end{itemize}
+
+\section{Conclusion}
+Auditing 6,000 scaffold-controlled trajectories across 12 frontier models shows that the bottleneck in AI software engineering has shifted from patch formatting to targeted semantic precision without maintainability bloat or wasted compute. Nearly four out of ten inference dollars fund failed runs that execute longer than successful fixes, while roughly one in six test-passing patches structurally diverges from human engineering standards. Improving the reliability of autonomous coding agents therefore requires optimizing diff minimalism, regression awareness, and calibrated early stopping alongside Pass@1.
+
+\bibliographystyle{plainnat}
+\bibliography{references}
+
+\appendix
+\section{Logistic regression coefficients and reproducibility checklist}
+Table~\ref{tab:logreg} reports full standardized coefficients from Equation (9). Every dataset fetch, metric table, and figure reproduces deterministically via \texttt{src/01\_fetch\_data.py} through \texttt{src/05\_audit\_paper.py} at \texttt{https://github.com/ilikeapplesandbananas}. All verification scripts are included.
+
+\begin{table}[h]
+\centering
+\caption{Full standardized multivariable logistic regression results (Model A: unresolved failure, $N=6{,}000$; Model B: structural divergence among resolved runs, $N=3{,}894$), with model fixed effects and BH-adjusted $q$-values.}
+\label{tab:logreg}
+\scriptsize
+\begin{tabular}{llrrrrr}
+\toprule
+Model & Predictor & $\beta$ & SE & Odds Ratio [95\% CI] & $z$ & $q_{\text{BH}}$ \\
+\midrule
+Model A (Unresolved) & Human Difficulty Tier & +0.4118 & 0.0413 & 1.510 [1.392, 1.637] & +9.96 & $< 10^{-12}$ \\
+Model A (Unresolved) & Multi-File Gold Patch ($I_{\text{multi}}$) & +0.2749 & 0.0343 & 1.316 [1.231, 1.408] & +8.02 & $< 10^{-12}$ \\
+Model A (Unresolved) & $\log(1 + \text{Gold Prod. Churn})$ & +0.3139 & 0.0420 & 1.369 [1.260, 1.486] & +7.47 & $< 10^{-12}$ \\
+Model A (Unresolved) & $\log(1 + \text{Issue Words})$ & +0.1386 & 0.0362 & 1.149 [1.070, 1.233] & +3.83 & 0.0002 \\
+Model A (Unresolved) & $\log(1 + \text{FAIL\_TO\_PASS})$ & +0.3145 & 0.0333 & 1.370 [1.283, 1.462] & +9.46 & $< 10^{-12}$ \\
+Model A (Unresolved) & $\log(1 + \text{PASS\_TO\_PASS})$ & +0.0903 & 0.0376 & 1.094 [1.017, 1.178] & +2.40 & 0.0162 \\
+Model B (Divergence) & Human Difficulty Tier & +0.0973 & 0.0578 & 1.102 [0.984, 1.234] & +1.68 & 0.1617 \\
+Model B (Divergence) & Multi-File Gold Patch ($I_{\text{multi}}$) & -0.0235 & 0.0528 & 0.977 [0.881, 1.083] & -0.44 & 0.7658 \\
+Model B (Divergence) & $\log(1 + \text{Gold Prod. Churn})$ & -0.3021 & 0.0593 & 0.739 [0.658, 0.830] & -5.10 & $1.2 \times 10^{-6}$ \\
+Model B (Divergence) & $\log(1 + \text{Issue Words})$ & -0.0297 & 0.0536 & 0.971 [0.874, 1.078] & -0.55 & 0.7658 \\
+Model B (Divergence) & $\log(1 + \text{FAIL\_TO\_PASS})$ & -0.0042 & 0.0532 & 0.996 [0.897, 1.105] & -0.08 & 0.9377 \\
+Model B (Divergence) & $\log(1 + \text{PASS\_TO\_PASS})$ & -0.1474 & 0.0559 & 0.863 [0.773, 0.963] & -2.64 & 0.0196 \\
+Model B (Divergence) & $\log(1 + \text{Agent API Calls})$ & +1.3760 & 0.0827 & 3.959 [3.367, 4.655] & +16.65 & $< 10^{-12}$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\end{document}

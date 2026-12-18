@@ -1,0 +1,21 @@
+cff-version: 1.2.0
+message: "If you use this study, dataset, or analysis scripts, please cite the preprint below."
+title: "Beyond Pass@1: A Scaffold-Controlled Empirical Audit of Failure Modes, Structural Divergence, and Trajectory Economics in AI Software Engineering"
+type: software
+authors:
+  - family-names: "Lephoto"
+    given-names: "Mbesa"
+    affiliation: "Eduvos, Johannesburg, South Africa"
+    email: "con-1522995-q3g8@vossie.net"
+date-released: "2026-12-18"
+license: "CC-BY-4.0"
+repository-code: "https://github.com/ilikeapplesandbananas/swe-agent-failure-audit"
+keywords:
+  - "AI for Software Engineering"
+  - "Coding Agents"
+  - "SWE-bench Verified"
+  - "Patch Overfitting"
+  - "Code Maintainability"
+  - "Failure Taxonomy"
+  - "Trajectory Economics"
+url: "https://scholar.google.com/citations?user=VQpqvJ4AAAAJ&hl=en"

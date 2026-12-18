@@ -1,0 +1,13 @@
+repo,n_instances,resolve_rate_pct,mean_cost_usd_11models,median_churn_ratio_resolved,any_divergence_pct
+pallets/flask,1,100.0,0.2131,1.0,0.0
+scikit-learn/scikit-learn,32,85.16,0.4033,1.0,5.81
+pydata/xarray,22,76.52,0.3987,1.0,22.28
+django/django,231,75.43,0.3865,1.0,13.53
+psf/requests,8,72.92,0.3725,1.75,40.0
+pytest-dev/pytest,19,72.81,0.3504,1.0,13.25
+matplotlib/matplotlib,34,66.42,0.4509,1.0,23.25
+sympy/sympy,75,66.33,0.4222,1.0,17.42
+sphinx-doc/sphinx,44,66.29,0.5242,1.0,17.71
+astropy/astropy,22,51.89,0.4761,1.0,18.98
+mwaskom/seaborn,2,33.33,0.6296,1.5,25.0
+pylint-dev/pylint,10,22.5,0.5536,1.429,25.93

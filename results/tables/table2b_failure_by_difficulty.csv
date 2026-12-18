@@ -1,0 +1,5 @@
+difficulty,difficulty_short,n_instances,n_runs,resolve_rate_pct,unresolved_count,empty_no_patch_count,empty_no_patch_pct,missing_report_or_apply_fail_count,missing_report_or_apply_fail_pct,localization_miss_count,localization_miss_pct,regression_induced_count,regression_induced_pct,partial_loc_spillover_count,partial_loc_spillover_pct,targeted_synthesis_failure_count,targeted_synthesis_failure_pct
+<15 min fix,<15m,194,2328,84.54,360,16,4.44,1,0.28,62,17.22,53,14.72,46,12.78,182,50.56
+15 min - 1 hour,15m-1h,261,3132,67.5,1018,56,5.5,0,0.0,167,16.4,191,18.76,175,17.19,429,42.14
+1-4 hours,1-4h,42,504,33.13,337,14,4.15,0,0.0,42,12.46,78,23.15,133,39.47,70,20.77
+>4 hours,>4h,3,36,25.0,27,0,0.0,0,0.0,0,0.0,0,0.0,25,92.59,2,7.41

@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; object-src 'none'; base-uri 'self';">
+  <title>Beyond Pass@1: Scaffold-Controlled Empirical Audit of SWE Coding Agents</title>
+  <link rel="stylesheet" href="styles.css">
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <header class="hero">
+    <div class="container">
+      <div class="eyebrow">Empirical Software Engineering &bull; SWE-bench Verified (mini-SWE-agent v2.0.0)</div>
+      <h1>Beyond Pass@1: A Scaffold-Controlled Empirical Audit of Failure Modes, Structural Divergence, and Trajectory Economics in AI Software Engineering</h1>
+      <div class="author-bar">
+        <span><strong>Mbesa Lephoto</strong> &middot; BSc Information Technology (Software Engineering), Eduvos, Johannesburg, South Africa</span>
+        <span><code>con-1522995-q3g8@vossie.net</code></span>
+      </div>
+      <div class="cta-row">
+        <a class="btn btn-primary" href="paper.pdf" target="_blank" rel="noopener noreferrer">Read Paper (PDF)</a>
+        <a class="btn btn-secondary" href="https://github.com/ilikeapplesandbananas/swe-agent-failure-audit" target="_blank" rel="noopener noreferrer">GitHub Repository</a>
+        <a class="btn btn-secondary" href="https://scholar.google.com/citations?user=VQpqvJ4AAAAJ&amp;hl=en" target="_blank" rel="noopener noreferrer">Google Scholar</a>
+        <a class="btn btn-secondary" href="#bibtex-section">Cite BibTeX</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="summary-grid" aria-label="Headline Empirical Metrics">
+      <article class="kpi-card">
+        <div class="kpi-val" id="kpi-trajectories">6,000</div>
+        <div class="kpi-label">Audited Trajectories</div>
+        <div class="kpi-sub" id="kpi-resolved-sub">12 models &times; 500 tasks (70.97% resolved)</div>
+      </article>
+      <article class="kpi-card">
+        <div class="kpi-val" id="kpi-apply">0 / 5,998</div>
+        <div class="kpi-label">Patch Apply Failures</div>
+        <div class="kpi-sub">39.21% targeted synthesis, 18.48% regressions</div>
+      </article>
+      <article class="kpi-card">
+        <div class="kpi-val" id="kpi-divergence">15.52%</div>
+        <div class="kpi-label">Diverging Resolved Fixes</div>
+        <div class="kpi-sub" id="kpi-divergence-sub">661 of 4,258 patches; 120 zero-file overlap</div>
+      </article>
+      <article class="kpi-card">
+        <div class="kpi-val" id="kpi-waste">38.23%</div>
+        <div class="kpi-label">Spend on Failed Runs</div>
+        <div class="kpi-sub" id="kpi-waste-sub">$875.25 of $2,289.59 (11 telemetry models)</div>
+      </article>
+    </section>
+
+    <section class="card" id="abstract-section">
+      <h2>Abstract</h2>
+      <p>
+        Headline Pass@1 scores on SWE-bench Verified obscure how frontier coding agents fail, how much compute goes to failed runs, and whether test-passing patches match human engineering discipline. Holding the bash-only harness fixed (<code>mini-SWE-agent v2.0.0</code>, single attempt) across 12 frontier models (8 proprietary, 4 open-weights) and all 500 SWE-bench Verified issues isolates model behavior across 6,000 real trajectories. Two models anchor the cost-accuracy Pareto frontier: GPT-5 Mini (56.2% at $23.60) and open-weights MiniMax 2.5 (75.8% at $36.64), matching Gemini 3 Flash ($177.98) and Claude 4.6 Opus (75.6%, $275.76) at 7.5x lower cost. Zero of 5,998 evaluated patches fail <code>git apply</code>; instead, 39.21% fail during targeted synthesis after exact production-file localization and 18.48% introduce regressions. Among 4,258 test-passing patches, 15.52% (661) structurally diverge from human commits, including 120 fixes touching zero gold files. Across 11 models with authentic per-instance telemetry (5,500 runs), 38.23% of spend funds failed trajectories running 1.11x to 1.48x longer than resolved fixes, while all 12 models fail on a shared 58-issue hard core (11.6%).
+      </p>
+    </section>
+
+    <section class="card" id="leaderboard-section">
+      <div class="section-head">
+        <div>
+          <h2>12-Model Scaffold-Controlled Leaderboard</h2>
+          <p class="muted">Click any column header to sort or filter by release tier. Dagger (&dagger;) denotes cost-accuracy Pareto optimality.</p>
+        </div>
+        <div class="filter-group" role="group" aria-label="License filter">
+          <button type="button" class="chip active" data-filter="All">All (12)</button>
+          <button type="button" class="chip" data-filter="Proprietary">Proprietary (8)</button>
+          <button type="button" class="chip" data-filter="Open-Weights">Open-Weights (4)</button>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table id="leaderboard-table">
+          <thead>
+            <tr>
+              <th><button type="button" class="sort-btn" data-col="model_short">Model</button></th>
+              <th>License</th>
+              <th class="num"><button type="button" class="sort-btn" data-col="resolve_rate_pct">Pass@1</button></th>
+              <th class="num"><button type="button" class="sort-btn" data-col="total_cost_usd">Total Spend</button></th>
+              <th class="num"><button type="button" class="sort-btn" data-col="cost_per_resolved_usd">$/Resolved</button></th>
+              <th class="num"><button type="button" class="sort-btn" data-col="mean_api_calls">Mean Calls</button></th>
+              <th class="num"><button type="button" class="sort-btn" data-col="any_divergence_pct">Any Div. %</button></th>
+              <th class="num"><button type="button" class="sort-btn" data-col="extreme_bloat_pct">&ge;3x Bloat %</button></th>
+            </tr>
+          </thead>
+          <tbody id="leaderboard-body"></tbody>
+        </table>
+      </div>
+      <p class="table-note">*GPT-5.2 Codex aggregate spend ($224.71) and mean calls (28.1) use verified <code>metadata.yaml</code> logs; per-instance telemetry curves reflect the 11 uncorrupted runs (N = 5,500).</p>
+    </section>
+
+    <section class="card" id="figures-section">
+      <h2>Empirical Figures</h2>
+      <div class="tab-bar" role="tablist" aria-label="Paper Figures">
+        <button type="button" class="tab-btn active" data-fig="fig1">Fig 1: Pareto Frontier</button>
+        <button type="button" class="tab-btn" data-fig="fig2">Fig 2: Failure Taxonomy</button>
+        <button type="button" class="tab-btn" data-fig="fig3">Fig 3: Structural Divergence</button>
+        <button type="button" class="tab-btn" data-fig="fig4">Fig 4: Effort &amp; Stopping</button>
+        <button type="button" class="tab-btn" data-fig="fig5">Fig 5: Agreement &amp; Hard Core</button>
+        <button type="button" class="tab-btn" data-fig="fig6">Fig 6: Predictors (OR)</button>
+      </div>
+      <div class="figure-viewer">
+        <img id="active-figure-img" src="figures/fig1_pareto_frontier.png" alt="Cost-Accuracy Pareto Frontier">
+        <p id="active-figure-caption" class="figure-caption"></p>
+      </div>
+    </section>
+
+    <section class="card" id="stopping-section">
+      <h2>Interactive Stopping-Policy Explorer (N = 5,500)</h2>
+      <p class="muted">Compare static uniform step caps against model-calibrated multipliers anchored to each model's baseline resolved median.</p>
+      <div class="explorer-grid">
+        <div class="explorer-panel">
+          <h3>Uniform Step Cap (<i>T</i><sub>max</sub>)</h3>
+          <label for="uniform-slider">Step cap index: <strong id="uniform-label">T = 50</strong></label>
+          <input id="uniform-slider" type="range" min="0" max="8" value="3" step="1">
+          <div class="stat-pair"><span>Retained Resolutions</span><strong id="u-ret">59.32%</strong></div>
+          <div class="stat-pair"><span>Effective Pass@1</span><strong id="u-pass">42.00%</strong></div>
+          <div class="stat-pair"><span>API Calls Saved</span><strong id="u-calls">25.35%</strong></div>
+          <div class="stat-pair"><span>Pro-Rata Spend Saved</span><strong id="u-cost">23.76%</strong></div>
+        </div>
+        <div class="explorer-panel">
+          <h3>Model-Calibrated Cap (&alpha; &middot; Median Resolved)</h3>
+          <label for="cal-slider">Multiplier index: <strong id="cal-label">&alpha; = 2.00x</strong></label>
+          <input id="cal-slider" type="range" min="0" max="8" value="4" step="1">
+          <div class="stat-pair"><span>Retained Resolutions</span><strong id="c-ret">94.32%</strong></div>
+          <div class="stat-pair"><span>Effective Pass@1</span><strong id="c-pass">66.78%</strong></div>
+          <div class="stat-pair"><span>API Calls Saved</span><strong id="c-calls">4.37%</strong></div>
+          <div class="stat-pair"><span>Pro-Rata Spend Saved</span><strong id="c-cost">5.94%</strong></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="card" id="cases-section">
+      <h2>Qualitative Side-by-Side Diff Case Studies</h2>
+      <div class="tab-bar" role="tablist" aria-label="Case Studies">
+        <button type="button" class="tab-btn active" data-case="0">Case 1: Zero File Overlap (django-13297)</button>
+        <button type="button" class="tab-btn" data-case="1">Case 2: 60.5x Bloat (sphinx-8621)</button>
+      </div>
+      <div id="case-meta" class="case-meta"></div>
+      <div class="diff-grid">
+        <div class="diff-box">
+          <div class="diff-head" id="diff-gold-head">Human Gold Patch</div>
+          <pre id="diff-gold-pre"></pre>
+        </div>
+        <div class="diff-box">
+          <div class="diff-head" id="diff-agent-head">Agent Patch</div>
+          <pre id="diff-agent-pre"></pre>
+        </div>
+      </div>
+    </section>
+
+    <section class="card" id="bibtex-section">
+      <div class="section-head">
+        <h2>Citation (BibTeX)</h2>
+        <button type="button" class="btn btn-small" id="copy-bib-btn">Copy BibTeX</button>
+      </div>
+      <pre id="bibtex-block" class="bib-pre">@misc{lephoto2026beyondpass1,
+  title={Beyond Pass@1: A Scaffold-Controlled Empirical Audit of Failure Modes, Structural Divergence, and Trajectory Economics in AI Software Engineering},
+  author={Lephoto, Mbesa},
+  year={2026},
+  month={December},
+  institution={Eduvos, Johannesburg, South Africa},
+  url={https://github.com/ilikeapplesandbananas/swe-agent-failure-audit}
+}</pre>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <span>Mbesa Lephoto &middot; Eduvos, Johannesburg, South Africa &middot; <a href="https://github.com/ilikeapplesandbananas/swe-agent-failure-audit" target="_blank" rel="noopener noreferrer">GitHub Source &amp; Data</a></span>
+    </div>
+  </footer>
+</body>
+</html>

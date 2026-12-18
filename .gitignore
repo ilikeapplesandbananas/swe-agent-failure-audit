@@ -1,0 +1,14 @@
+# Raw S3/GitHub benchmark cache (reproducible via python src/01_fetch_data.py)
+data/raw/
+
+# Intermediate HTML build artifact for PDF generation
+paper/paper.html
+
+# Python & OS caches
+__pycache__/
+*.py[cod]
+*$py.class
+.ipynb_checkpoints/
+.pytest_cache/
+.DS_Store
+Thumbs.db
