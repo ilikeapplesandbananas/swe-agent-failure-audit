@@ -15,7 +15,7 @@
     fig3: {
       src: "figures/fig3_structural_divergence.png",
       alt: "Structural Divergence Distributions and Heatmap",
-      caption: "Figure 3. (A) Distribution of production line churn ratios across models against 1.0x gold parity and 3.0x bloat threshold. (B) Structural divergence heatmap illustrating the 2.7x bloat contrast between GPT-5.2 High (24.45%) and GPT-5.2 Codex (9.07%)."
+      caption: "Figure 3. (A) Distribution of production line churn ratios across models against 1.0x gold parity and 3.0x bloat threshold. (B) Structural divergence heatmap showing the 2.7x bloat contrast between GPT-5.2 High (24.45%) and GPT-5.2 Codex (9.07%)."
     },
     fig4: {
       src: "figures/fig4_effort_failure_and_stopping.png",
@@ -34,7 +34,7 @@
     }
   };
 
-  let state = {
+  const state = {
     data: null,
     filter: "All",
     sortCol: "resolve_rate_pct",
@@ -86,10 +86,8 @@
 
   function renderStopping(uniformIdx, calIdx) {
     if (!state.data) return;
-    const uList = state.data.uniform_caps;
-    const cList = state.data.calibrated_caps;
-    const u = uList[uniformIdx];
-    const c = cList[calIdx];
+    const u = state.data.uniform_caps[uniformIdx];
+    const c = state.data.calibrated_caps[calIdx];
 
     if (u) {
       document.getElementById("uniform-label").textContent = u.t_max > 1000 ? "Uncapped" : "T = " + u.t_max;
@@ -99,7 +97,7 @@
       document.getElementById("u-cost").textContent = u.pro_rata_cost_saved_pct.toFixed(2) + "%";
     }
     if (c) {
-      document.getElementById("cal-label").textContent = "α = " + Number(c.alpha).toFixed(2) + "x (caps " + c.min_cap_calls + "-" + c.max_cap_calls + ")";
+      document.getElementById("cal-label").textContent = "α = " + Number(c.alpha).toFixed(2) + "× (caps " + c.min_cap_calls + "-" + c.max_cap_calls + ")";
       document.getElementById("c-ret").textContent = c.resolve_retention_pct.toFixed(2) + "% (" + c.retained_resolved_count + ")";
       document.getElementById("c-pass").textContent = c.retained_resolve_rate_pct.toFixed(2) + "%";
       document.getElementById("c-calls").textContent = c.api_calls_saved_pct.toFixed(2) + "%";
@@ -148,8 +146,7 @@
       btn.addEventListener("click", () => {
         document.querySelectorAll("[data-fig]").forEach((b) => b.classList.remove("active"));
         btn.classList.add("active");
-        const key = btn.getAttribute("data-fig");
-        const meta = FIG_META[key];
+        const meta = FIG_META[btn.getAttribute("data-fig")];
         if (meta) {
           const img = document.getElementById("active-figure-img");
           img.src = meta.src;

@@ -1,4 +1,4 @@
-"""Build static GitHub Pages project website in docs/ from verified empirical outputs."""
+"""Build static GitHub Pages research website in docs/ from verified empirical metrics."""
 
 from __future__ import annotations
 
@@ -18,158 +18,244 @@ SITE_HTML = """<!DOCTYPE html>
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; object-src 'none'; base-uri 'self';">
-  <title>Beyond Pass@1: Scaffold-Controlled Empirical Audit of SWE Coding Agents</title>
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; style-src 'self'; font-src 'self'; script-src 'self'; object-src 'none'; base-uri 'self';">
+  <title>Beyond Pass@1: Scaffold-Controlled Empirical Audit of AI Software Engineering Agents</title>
   <link rel="stylesheet" href="styles.css">
   <script src="app.js" defer></script>
 </head>
 <body>
-  <header class="hero">
+  <header class="masthead">
     <div class="container">
-      <div class="eyebrow">Empirical Software Engineering &bull; SWE-bench Verified (mini-SWE-agent v2.0.0)</div>
-      <h1>Beyond Pass@1: A Scaffold-Controlled Empirical Audit of Failure Modes, Structural Divergence, and Trajectory Economics in AI Software Engineering</h1>
-      <div class="author-bar">
-        <span><strong>Mbesa Lephoto</strong> &middot; BSc Information Technology (Software Engineering), Eduvos, Johannesburg, South Africa</span>
-        <span><code>con-1522995-q3g8@vossie.net</code></span>
+      <div class="masthead-bar">
+        <span class="kicker">RESEARCH PREPRINT</span>
+        <span class="kicker-muted">DECEMBER 2026</span>
       </div>
-      <div class="cta-row">
-        <a class="btn btn-primary" href="paper.pdf" target="_blank" rel="noopener noreferrer">Read Paper (PDF)</a>
-        <a class="btn btn-secondary" href="https://github.com/ilikeapplesandbananas/swe-agent-failure-audit" target="_blank" rel="noopener noreferrer">GitHub Repository</a>
-        <a class="btn btn-secondary" href="https://scholar.google.com/citations?user=VQpqvJ4AAAAJ&amp;hl=en" target="_blank" rel="noopener noreferrer">Google Scholar</a>
-        <a class="btn btn-secondary" href="#bibtex-section">Cite BibTeX</a>
-      </div>
+      <div class="rule rule-accent"></div>
     </div>
   </header>
 
-  <main class="container">
-    <section class="summary-grid" aria-label="Headline Empirical Metrics">
-      <article class="kpi-card">
-        <div class="kpi-val" id="kpi-trajectories">6,000</div>
-        <div class="kpi-label">Audited Trajectories</div>
-        <div class="kpi-sub" id="kpi-resolved-sub">12 models &times; 500 tasks (70.97% resolved)</div>
-      </article>
-      <article class="kpi-card">
-        <div class="kpi-val" id="kpi-apply">0 / 5,998</div>
-        <div class="kpi-label">Patch Apply Failures</div>
-        <div class="kpi-sub">39.21% targeted synthesis, 18.48% regressions</div>
-      </article>
-      <article class="kpi-card">
-        <div class="kpi-val" id="kpi-divergence">15.52%</div>
-        <div class="kpi-label">Diverging Resolved Fixes</div>
-        <div class="kpi-sub" id="kpi-divergence-sub">661 of 4,258 patches; 120 zero-file overlap</div>
-      </article>
-      <article class="kpi-card">
-        <div class="kpi-val" id="kpi-waste">38.23%</div>
-        <div class="kpi-label">Spend on Failed Runs</div>
-        <div class="kpi-sub" id="kpi-waste-sub">$875.25 of $2,289.59 (11 telemetry models)</div>
-      </article>
-    </section>
-
-    <section class="card" id="abstract-section">
-      <h2>Abstract</h2>
-      <p>
-        Headline Pass@1 scores on SWE-bench Verified obscure how frontier coding agents fail, how much compute goes to failed runs, and whether test-passing patches match human engineering discipline. Holding the bash-only harness fixed (<code>mini-SWE-agent v2.0.0</code>, single attempt) across 12 frontier models (8 proprietary, 4 open-weights) and all 500 SWE-bench Verified issues isolates model behavior across 6,000 real trajectories. Two models anchor the cost-accuracy Pareto frontier: GPT-5 Mini (56.2% at $23.60) and open-weights MiniMax 2.5 (75.8% at $36.64), matching Gemini 3 Flash ($177.98) and Claude 4.6 Opus (75.6%, $275.76) at 7.5x lower cost. Zero of 5,998 evaluated patches fail <code>git apply</code>; instead, 39.21% fail during targeted synthesis after exact production-file localization and 18.48% introduce regressions. Among 4,258 test-passing patches, 15.52% (661) structurally diverge from human commits, including 120 fixes touching zero gold files. Across 11 models with authentic per-instance telemetry (5,500 runs), 38.23% of spend funds failed trajectories running 1.11x to 1.48x longer than resolved fixes, while all 12 models fail on a shared 58-issue hard core (11.6%).
-      </p>
-    </section>
-
-    <section class="card" id="leaderboard-section">
-      <div class="section-head">
-        <div>
-          <h2>12-Model Scaffold-Controlled Leaderboard</h2>
-          <p class="muted">Click any column header to sort or filter by release tier. Dagger (&dagger;) denotes cost-accuracy Pareto optimality.</p>
+  <main>
+    <section class="hero">
+      <div class="container hero-inner">
+        <div class="title-stack">
+          <h1 class="display-lead">Beyond Pass@1:</h1>
+          <p class="display-sub">Scaffold-Controlled Empirical Audit of AI Software Engineering Agents</p>
         </div>
-        <div class="filter-group" role="group" aria-label="License filter">
-          <button type="button" class="chip active" data-filter="All">All (12)</button>
-          <button type="button" class="chip" data-filter="Proprietary">Proprietary (8)</button>
-          <button type="button" class="chip" data-filter="Open-Weights">Open-Weights (4)</button>
-        </div>
-      </div>
-      <div class="table-wrap">
-        <table id="leaderboard-table">
-          <thead>
-            <tr>
-              <th><button type="button" class="sort-btn" data-col="model_short">Model</button></th>
-              <th>License</th>
-              <th class="num"><button type="button" class="sort-btn" data-col="resolve_rate_pct">Pass@1</button></th>
-              <th class="num"><button type="button" class="sort-btn" data-col="total_cost_usd">Total Spend</button></th>
-              <th class="num"><button type="button" class="sort-btn" data-col="cost_per_resolved_usd">$/Resolved</button></th>
-              <th class="num"><button type="button" class="sort-btn" data-col="mean_api_calls">Mean Calls</button></th>
-              <th class="num"><button type="button" class="sort-btn" data-col="any_divergence_pct">Any Div. %</button></th>
-              <th class="num"><button type="button" class="sort-btn" data-col="extreme_bloat_pct">&ge;3x Bloat %</button></th>
-            </tr>
-          </thead>
-          <tbody id="leaderboard-body"></tbody>
-        </table>
-      </div>
-      <p class="table-note">*GPT-5.2 Codex aggregate spend ($224.71) and mean calls (28.1) use verified <code>metadata.yaml</code> logs; per-instance telemetry curves reflect the 11 uncorrupted runs (N = 5,500).</p>
-    </section>
 
-    <section class="card" id="figures-section">
-      <h2>Empirical Figures</h2>
-      <div class="tab-bar" role="tablist" aria-label="Paper Figures">
-        <button type="button" class="tab-btn active" data-fig="fig1">Fig 1: Pareto Frontier</button>
-        <button type="button" class="tab-btn" data-fig="fig2">Fig 2: Failure Taxonomy</button>
-        <button type="button" class="tab-btn" data-fig="fig3">Fig 3: Structural Divergence</button>
-        <button type="button" class="tab-btn" data-fig="fig4">Fig 4: Effort &amp; Stopping</button>
-        <button type="button" class="tab-btn" data-fig="fig5">Fig 5: Agreement &amp; Hard Core</button>
-        <button type="button" class="tab-btn" data-fig="fig6">Fig 6: Predictors (OR)</button>
-      </div>
-      <div class="figure-viewer">
-        <img id="active-figure-img" src="figures/fig1_pareto_frontier.png" alt="Cost-Accuracy Pareto Frontier">
-        <p id="active-figure-caption" class="figure-caption"></p>
+        <div class="byline">
+          <div class="author-name">Mbesa Lephoto</div>
+          <div class="author-affil">BSc Information Technology (Software Engineering), Eduvos, Johannesburg, South Africa</div>
+          <div class="author-email"><a href="mailto:con-1522995-q3g8@vossie.net">con-1522995-q3g8@vossie.net</a></div>
+        </div>
+
+        <nav class="btn-row" aria-label="Project resources">
+          <a class="btn btn-outline" href="https://github.com/ilikeapplesandbananas/swe-agent-failure-audit" target="_blank" rel="noopener noreferrer">GitHub Repo &#8599;</a>
+          <a class="btn btn-wine" href="paper.pdf" target="_blank" rel="noopener noreferrer">Paper PDF &#8599;</a>
+          <a class="btn btn-outline" href="https://github.com/ilikeapplesandbananas/swe-agent-failure-audit/blob/main/data/processed/full_audit_dataset.csv" target="_blank" rel="noopener noreferrer">Dataset &#8599;</a>
+          <a class="btn btn-outline" href="https://scholar.google.com/citations?user=VQpqvJ4AAAAJ&amp;hl=en" target="_blank" rel="noopener noreferrer">Google Scholar &#8599;</a>
+        </nav>
       </div>
     </section>
 
-    <section class="card" id="stopping-section">
-      <h2>Interactive Stopping-Policy Explorer (N = 5,500)</h2>
-      <p class="muted">Compare static uniform step caps against model-calibrated multipliers anchored to each model's baseline resolved median.</p>
-      <div class="explorer-grid">
-        <div class="explorer-panel">
-          <h3>Uniform Step Cap (<i>T</i><sub>max</sub>)</h3>
-          <label for="uniform-slider">Step cap index: <strong id="uniform-label">T = 50</strong></label>
-          <input id="uniform-slider" type="range" min="0" max="8" value="3" step="1">
-          <div class="stat-pair"><span>Retained Resolutions</span><strong id="u-ret">59.32%</strong></div>
-          <div class="stat-pair"><span>Effective Pass@1</span><strong id="u-pass">42.00%</strong></div>
-          <div class="stat-pair"><span>API Calls Saved</span><strong id="u-calls">25.35%</strong></div>
-          <div class="stat-pair"><span>Pro-Rata Spend Saved</span><strong id="u-cost">23.76%</strong></div>
-        </div>
-        <div class="explorer-panel">
-          <h3>Model-Calibrated Cap (&alpha; &middot; Median Resolved)</h3>
-          <label for="cal-slider">Multiplier index: <strong id="cal-label">&alpha; = 2.00x</strong></label>
-          <input id="cal-slider" type="range" min="0" max="8" value="4" step="1">
-          <div class="stat-pair"><span>Retained Resolutions</span><strong id="c-ret">94.32%</strong></div>
-          <div class="stat-pair"><span>Effective Pass@1</span><strong id="c-pass">66.78%</strong></div>
-          <div class="stat-pair"><span>API Calls Saved</span><strong id="c-calls">4.37%</strong></div>
-          <div class="stat-pair"><span>Pro-Rata Spend Saved</span><strong id="c-cost">5.94%</strong></div>
+    <section class="band" id="overview">
+      <div class="container">
+        <div class="rule rule-hairline"></div>
+        <div class="overview-grid">
+          <div class="overview-copy">
+            <div class="section-eyebrow">01 / THE STUDY</div>
+            <h2>Overview</h2>
+            <p>
+              Single-attempt Pass@1 scores on SWE-bench Verified leave open how coding agents fail, what share of compute funds failed runs, and whether test-passing patches match human engineering discipline. This study holds the scaffold fixed (<code>mini-SWE-agent v2.0.0</code>, single-attempt bash-only harness) across 12 frontier models (8 proprietary, 4 open-weights) and all 500 SWE-bench Verified issues (6,000 trajectories).
+            </p>
+          </div>
+          <aside class="study-card" aria-label="Study design">
+            <div class="study-card-head">STUDY DESIGN</div>
+            <div class="rule rule-hairline"></div>
+            <div class="kv-row"><span>Benchmark</span><strong>SWE-bench Verified</strong></div>
+            <div class="rule rule-hairline"></div>
+            <div class="kv-row"><span>Scaffold</span><strong>mini-SWE-agent v2.0.0</strong></div>
+            <div class="rule rule-hairline"></div>
+            <div class="kv-row"><span>Protocol</span><strong>Single-attempt, bash-only</strong></div>
+            <div class="rule rule-hairline"></div>
+            <div class="kv-row"><span>Coverage</span><strong>12 models &times; 500 issues</strong></div>
+          </aside>
         </div>
       </div>
     </section>
 
-    <section class="card" id="cases-section">
-      <h2>Qualitative Side-by-Side Diff Case Studies</h2>
-      <div class="tab-bar" role="tablist" aria-label="Case Studies">
-        <button type="button" class="tab-btn active" data-case="0">Case 1: Zero File Overlap (django-13297)</button>
-        <button type="button" class="tab-btn" data-case="1">Case 2: 60.5x Bloat (sphinx-8621)</button>
-      </div>
-      <div id="case-meta" class="case-meta"></div>
-      <div class="diff-grid">
-        <div class="diff-box">
-          <div class="diff-head" id="diff-gold-head">Human Gold Patch</div>
-          <pre id="diff-gold-pre"></pre>
-        </div>
-        <div class="diff-box">
-          <div class="diff-head" id="diff-agent-head">Agent Patch</div>
-          <pre id="diff-agent-pre"></pre>
+    <section class="band" id="results">
+      <div class="container">
+        <div class="rule rule-hairline"></div>
+        <div class="section-body">
+          <div class="section-eyebrow">02 / RESULTS</div>
+          <h2>Key Empirical Findings</h2>
+          <div class="editorial-table-wrap">
+            <table class="editorial-table">
+              <thead>
+                <tr>
+                  <th class="col-dim">Dimension</th>
+                  <th class="col-res">Core Result</th>
+                  <th class="col-scope">Scope</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr class="row-alt">
+                  <td class="dim-cell">Cost-Accuracy Pareto Frontier</td>
+                  <td class="res-cell"><strong>GPT-5 Mini (56.2%, $23.60) and open-weights MiniMax 2.5 (75.8%, $36.64) anchor the empirical frontier.</strong> MiniMax 2.5 matches Claude 4.6 Opus (75.6%, $275.76) at 7.5&times; lower spend.</td>
+                  <td class="scope-cell">12 models<br>6,000 runs</td>
+                </tr>
+                <tr>
+                  <td class="dim-cell">Six-Category Failure Taxonomy</td>
+                  <td class="res-cell"><strong>0 / 5,998 evaluated patches fail git apply.</strong> Of unresolved runs, <strong>39.21% fail at targeted synthesis (J = 1.0)</strong>, 21.76% show partial localization or spillover, 18.48% induce regressions (162/322 pass all target tests), and 15.56% miss all gold files.</td>
+                  <td class="scope-cell">1,742 unresolved runs</td>
+                </tr>
+                <tr class="row-alt">
+                  <td class="dim-cell">Structural Divergence</td>
+                  <td class="res-cell"><strong>15.52% (661) of resolved patches diverge structurally:</strong> 8.92% extreme bloat (&ge;3&times;), 8.06% spillover, 15.85% defensive excess, and <strong>2.82% (120 patches)</strong> with zero gold file overlap. At 72.8% Pass@1, GPT-5.2 High shows 24.45% bloat versus 9.07% for Codex.</td>
+                  <td class="scope-cell">4,258 resolved runs</td>
+                </tr>
+                <tr>
+                  <td class="dim-cell">Effort-Failure Inversion</td>
+                  <td class="res-cell"><strong>38.23% of spend ($875.25 / $2,289.59) funds failed trajectories</strong> that run <strong>1.11&times; to 1.48&times;</strong> longer than resolved fixes across every model with per-instance telemetry (pooled Cliff's &delta; = 0.195, p &lt; 10<sup>&minus;12</sup>).</td>
+                  <td class="scope-cell">11 models<br>5,500 runs</td>
+                </tr>
+                <tr class="row-alt">
+                  <td class="dim-cell">Calibrated Early Stopping</td>
+                  <td class="res-cell">Model-calibrated caps (&alpha; &times; each model's median for resolved runs) retain <strong>94.32% of baseline wins at &alpha; = 2.00</strong> while trimming <strong>5.94% of pro-rata spend</strong>.</td>
+                  <td class="scope-cell">11 models<br>5,500 runs</td>
+                </tr>
+                <tr>
+                  <td class="dim-cell">Complementarity &amp; Hard Core</td>
+                  <td class="res-cell">Mean pairwise agreement is &kappa; = 0.642. The oracle union reaches <strong>88.4% (442/500)</strong>, while <strong>11.6% (58/500)</strong> remain unsolved by every model.</td>
+                  <td class="scope-cell">500 issues</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
         </div>
       </div>
     </section>
 
-    <section class="card" id="bibtex-section">
-      <div class="section-head">
-        <h2>Citation (BibTeX)</h2>
-        <button type="button" class="btn btn-small" id="copy-bib-btn">Copy BibTeX</button>
+    <section class="band" id="interactive">
+      <div class="container">
+        <div class="rule rule-hairline"></div>
+        <div class="section-body">
+          <div class="section-eyebrow">03 / INTERACTIVE EXPLORER</div>
+          <div class="section-head">
+            <div>
+              <h2>Leaderboard, Figures &amp; Stopping Policies</h2>
+              <p class="section-sub">Sort columns, filter Proprietary vs. Open-Weights models, inspect all 6 figures, and compare Uniform vs. Calibrated stopping thresholds.</p>
+            </div>
+            <div class="filter-group" role="group" aria-label="License filter">
+              <button type="button" class="chip active" data-filter="All">All (12)</button>
+              <button type="button" class="chip" data-filter="Proprietary">Proprietary (8)</button>
+              <button type="button" class="chip" data-filter="Open-Weights">Open-Weights (4)</button>
+            </div>
+          </div>
+
+          <div class="editorial-table-wrap">
+            <table class="data-table" id="leaderboard-table">
+              <thead>
+                <tr>
+                  <th><button type="button" class="sort-btn" data-col="model_short">Model</button></th>
+                  <th>License</th>
+                  <th class="num"><button type="button" class="sort-btn" data-col="resolve_rate_pct">Pass@1</button></th>
+                  <th class="num"><button type="button" class="sort-btn" data-col="total_cost_usd">Total Spend</button></th>
+                  <th class="num"><button type="button" class="sort-btn" data-col="cost_per_resolved_usd">$/Resolved</button></th>
+                  <th class="num"><button type="button" class="sort-btn" data-col="mean_api_calls">Mean Calls</button></th>
+                  <th class="num"><button type="button" class="sort-btn" data-col="any_divergence_pct">Any Div. %</button></th>
+                  <th class="num"><button type="button" class="sort-btn" data-col="extreme_bloat_pct">&ge;3&times; Bloat %</button></th>
+                </tr>
+              </thead>
+              <tbody id="leaderboard-body"></tbody>
+            </table>
+          </div>
+          <p class="table-note">*GPT-5.2 Codex aggregate spend ($224.71) and mean calls (28.1) use verified <code>metadata.yaml</code> logs; dagger (&dagger;) marks cost-accuracy Pareto optimality.</p>
+
+          <div class="sub-panel">
+            <h3>Empirical Figures</h3>
+            <div class="tab-bar" role="tablist" aria-label="Paper Figures">
+              <button type="button" class="tab-btn active" data-fig="fig1">Fig 1: Pareto Frontier</button>
+              <button type="button" class="tab-btn" data-fig="fig2">Fig 2: Failure Taxonomy</button>
+              <button type="button" class="tab-btn" data-fig="fig3">Fig 3: Structural Divergence</button>
+              <button type="button" class="tab-btn" data-fig="fig4">Fig 4: Effort &amp; Stopping</button>
+              <button type="button" class="tab-btn" data-fig="fig5">Fig 5: Agreement &amp; Hard Core</button>
+              <button type="button" class="tab-btn" data-fig="fig6">Fig 6: Predictors (OR)</button>
+            </div>
+            <div class="figure-frame">
+              <img id="active-figure-img" src="figures/fig1_pareto_frontier.png" alt="Cost-Accuracy Pareto Frontier">
+              <p id="active-figure-caption" class="figure-caption"></p>
+            </div>
+          </div>
+
+          <div class="sub-panel">
+            <h3>Uniform vs. Model-Calibrated Stopping Explorer (N = 5,500)</h3>
+            <div class="explorer-grid">
+              <div class="explorer-card">
+                <h4>Uniform Step Cap (<i>T</i><sub>max</sub>)</h4>
+                <label for="uniform-slider">Selected threshold: <strong id="uniform-label">T = 50</strong></label>
+                <input id="uniform-slider" type="range" min="0" max="8" value="4" step="1">
+                <div class="kv-row"><span>Retained Resolutions</span><strong id="u-ret">59.32%</strong></div>
+                <div class="kv-row"><span>Effective Pass@1</span><strong id="u-pass">42.00%</strong></div>
+                <div class="kv-row"><span>API Calls Saved</span><strong id="u-calls">25.35%</strong></div>
+                <div class="kv-row"><span>Pro-Rata Spend Saved</span><strong id="u-cost">23.76%</strong></div>
+              </div>
+              <div class="explorer-card">
+                <h4>Calibrated Multiplier (&alpha; &times; Median Resolved)</h4>
+                <label for="cal-slider">Selected multiplier: <strong id="cal-label">&alpha; = 2.00&times;</strong></label>
+                <input id="cal-slider" type="range" min="0" max="8" value="4" step="1">
+                <div class="kv-row"><span>Retained Resolutions</span><strong id="c-ret">94.32%</strong></div>
+                <div class="kv-row"><span>Effective Pass@1</span><strong id="c-pass">66.78%</strong></div>
+                <div class="kv-row"><span>API Calls Saved</span><strong id="c-calls">4.37%</strong></div>
+                <div class="kv-row"><span>Pro-Rata Spend Saved</span><strong id="c-cost">5.94%</strong></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="sub-panel">
+            <h3>Side-by-Side Diff Case Studies</h3>
+            <div class="tab-bar" role="tablist" aria-label="Case Studies">
+              <button type="button" class="tab-btn active" data-case="0">Case 1: Zero File Overlap (django-13297)</button>
+              <button type="button" class="tab-btn" data-case="1">Case 2: 60.5&times; Bloat (sphinx-8621)</button>
+            </div>
+            <div id="case-meta" class="case-meta"></div>
+            <div class="diff-grid">
+              <div class="diff-box">
+                <div class="diff-head" id="diff-gold-head">Human Gold Patch</div>
+                <pre id="diff-gold-pre"></pre>
+              </div>
+              <div class="diff-box">
+                <div class="diff-head" id="diff-agent-head">Agent Patch</div>
+                <pre id="diff-agent-pre"></pre>
+              </div>
+            </div>
+          </div>
+        </div>
       </div>
-      <pre id="bibtex-block" class="bib-pre">@misc{lephoto2026beyondpass1,
+    </section>
+
+    <section class="band" id="materials">
+      <div class="container">
+        <div class="rule rule-hairline"></div>
+        <div class="materials-bar">
+          <div class="materials-copy">
+            <div class="section-eyebrow">04 / PUBLICATION MATERIALS</div>
+            <h2 class="materials-title">Full preprint</h2>
+            <p class="materials-sub">17 pages, with LaTeX source and a BibTeX bibliography.</p>
+          </div>
+          <div class="btn-row">
+            <a class="btn btn-wine" href="paper.pdf" target="_blank" rel="noopener noreferrer">Paper PDF &#8599;</a>
+            <a class="btn btn-outline" href="paper.tex" target="_blank" rel="noopener noreferrer">LaTeX source &#8599;</a>
+            <a class="btn btn-outline" href="references.bib" target="_blank" rel="noopener noreferrer">BibTeX &#8599;</a>
+          </div>
+        </div>
+
+        <div class="bibtex-wrap">
+          <div class="bibtex-head">
+            <span>CITATION (BIBTEX)</span>
+            <button type="button" class="btn btn-outline btn-compact" id="copy-bib-btn">Copy BibTeX</button>
+          </div>
+          <pre id="bibtex-block" class="bib-pre">@misc{lephoto2026beyondpass1,
   title={Beyond Pass@1: A Scaffold-Controlled Empirical Audit of Failure Modes, Structural Divergence, and Trajectory Economics in AI Software Engineering},
   author={Lephoto, Mbesa},
   year={2026},
@@ -177,148 +263,385 @@ SITE_HTML = """<!DOCTYPE html>
   institution={Eduvos, Johannesburg, South Africa},
   url={https://github.com/ilikeapplesandbananas/swe-agent-failure-audit}
 }</pre>
+        </div>
+      </div>
     </section>
   </main>
 
-  <footer class="site-footer">
-    <div class="container">
-      <span>Mbesa Lephoto &middot; Eduvos, Johannesburg, South Africa &middot; <a href="https://github.com/ilikeapplesandbananas/swe-agent-failure-audit" target="_blank" rel="noopener noreferrer">GitHub Source &amp; Data</a></span>
+  <footer class="pub-footer">
+    <div class="container footer-bar">
+      <span>Mbesa Lephoto &middot; Eduvos, Johannesburg, South Africa</span>
+      <a href="https://github.com/ilikeapplesandbananas/swe-agent-failure-audit" target="_blank" rel="noopener noreferrer">GitHub repository &#8599;</a>
     </div>
   </footer>
 </body>
 </html>
 """
 
-SITE_CSS = """*, *::before, *::after { box-sizing: border-box; }
+SITE_CSS = """@font-face {
+  font-family: 'Newsreader';
+  src: url('fonts/newsreader-400.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Newsreader';
+  src: url('fonts/newsreader-500.woff2') format('woff2');
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Inter';
+  src: url('fonts/inter-400.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Inter';
+  src: url('fonts/inter-500.woff2') format('woff2');
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Inter';
+  src: url('fonts/inter-600.woff2') format('woff2');
+  font-weight: 600;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Inter';
+  src: url('fonts/inter-700.woff2') format('woff2');
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+
+:root {
+  --bg: #F9F5ED;
+  --surface: #F1E9DF;
+  --row-alt: #F6EFE6;
+  --wine: #702D43;
+  --wine-dark: #572033;
+  --ink: #28211E;
+  --muted: #61534C;
+  --rule: #D8CABD;
+  --cream: #FFF9F2;
+}
+
 body {
   margin: 0;
-  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-  color: #1A202C;
-  background: #F7F9FC;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
 }
+
 .container {
-  max-width: 1120px;
+  max-width: 1104px;
   margin: 0 auto;
-  padding: 0 20px;
+  padding: 0 24px;
 }
-.hero {
-  background: linear-gradient(135deg, #0D1B2A 0%, #14558F 100%);
-  color: #FFFFFF;
-  padding: 40px 0 36px 0;
+
+.rule {
+  width: 100%;
+  height: 1px;
 }
-.eyebrow {
-  font-size: 0.85rem;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-  color: #BEE3F8;
-  margin-bottom: 10px;
-}
-.hero h1 {
-  font-family: Georgia, "Times New Roman", serif;
-  font-size: clamp(1.5rem, 2.6vw, 2.2rem);
-  line-height: 1.24;
-  margin: 0 0 14px 0;
-}
-.author-bar {
+.rule-accent { background: var(--wine); }
+.rule-hairline { background: var(--rule); }
+
+/* Masthead */
+.masthead-bar {
   display: flex;
   flex-wrap: wrap;
-  gap: 12px 24px;
-  font-size: 0.95rem;
-  color: #E2E8F0;
-  margin-bottom: 20px;
-}
-.author-bar code {
-  background: rgba(255, 255, 255, 0.14);
-  padding: 2px 7px;
-  border-radius: 4px;
-  color: #FFFFFF;
-}
-.cta-row {
-  display: flex;
-  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
   gap: 10px;
+  padding: 24px 0 21px 0;
+}
+.kicker, .section-eyebrow, .study-card-head {
+  font-family: 'Inter', sans-serif;
+  font-weight: 700;
+  font-size: 11px;
+  line-height: 16px;
+  letter-spacing: 1.55px;
+  color: var(--wine);
+  text-transform: uppercase;
+}
+.kicker-muted {
+  font-family: 'Inter', sans-serif;
+  font-weight: 700;
+  font-size: 11px;
+  line-height: 16px;
+  letter-spacing: 1.55px;
+  color: var(--muted);
+  text-transform: uppercase;
+}
+
+/* Hero */
+.hero-inner {
+  padding: 50px 0 45px 0;
+  display: flex;
+  flex-direction: column;
+  gap: 21px;
+}
+.title-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.display-lead {
+  margin: 0;
+  font-family: 'Newsreader', Georgia, serif;
+  font-weight: 500;
+  font-size: clamp(46px, 5.7vw, 82px);
+  line-height: 1.07;
+  letter-spacing: -0.025em;
+  color: var(--wine);
+}
+.display-sub {
+  margin: 0;
+  max-width: 760px;
+  font-family: 'Newsreader', Georgia, serif;
+  font-weight: 400;
+  font-size: clamp(30px, 3.5vw, 50px);
+  line-height: 1.06;
+  letter-spacing: -0.013em;
+  color: var(--ink);
+}
+.byline {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+.author-name {
+  font-weight: 700;
+  font-size: 17px;
+  line-height: 24px;
+  color: var(--ink);
+}
+.author-affil {
+  font-weight: 400;
+  font-size: 14px;
+  line-height: 21px;
+  color: var(--muted);
+}
+.author-email a {
+  font-weight: 500;
+  font-size: 13px;
+  line-height: 20px;
+  color: var(--wine);
+  text-decoration: none;
+}
+.author-email a:hover { text-decoration: underline; }
+
+.btn-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 9px;
 }
 .btn {
-  display: inline-block;
-  padding: 9px 16px;
-  border-radius: 6px;
+  display: inline-flex;
+  align-items: center;
+  padding: 11px 15px;
+  border-radius: 4px;
+  font-family: 'Inter', sans-serif;
   font-weight: 600;
-  font-size: 0.92rem;
+  font-size: 13px;
+  line-height: 20px;
   text-decoration: none;
   cursor: pointer;
-  border: 1px solid transparent;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
 }
-.btn-primary { background: #FFFFFF; color: #0D1B2A; }
-.btn-primary:hover { background: #EDF2F7; }
-.btn-secondary { background: rgba(255, 255, 255, 0.12); color: #FFFFFF; border-color: rgba(255, 255, 255, 0.3); }
-.btn-secondary:hover { background: rgba(255, 255, 255, 0.22); }
-.btn-small { padding: 6px 12px; font-size: 0.85rem; background: #14558F; color: #FFFFFF; }
-.btn-small:hover { background: #0D3C66; }
+.btn-wine {
+  background: var(--wine);
+  color: var(--cream);
+  border: 1px solid var(--wine);
+}
+.btn-wine:hover { background: var(--wine-dark); border-color: var(--wine-dark); }
+.btn-outline {
+  background: transparent;
+  color: var(--ink);
+  border: 1px solid var(--rule);
+}
+.btn-outline:hover { background: var(--surface); border-color: var(--muted); }
+.btn-compact { padding: 6px 12px; font-size: 12px; }
 
-main.container { padding-top: 26px; padding-bottom: 40px; }
-.summary-grid {
+/* Overview */
+.overview-grid {
+  padding: 36px 0 40px 0;
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-  gap: 14px;
-  margin-bottom: 22px;
+  grid-template-columns: minmax(0, 1fr) 325px;
+  gap: 67px;
+  align-items: start;
 }
-.kpi-card {
-  background: #FFFFFF;
-  border: 1px solid #E2E8F0;
-  border-top: 3px solid #14558F;
-  border-radius: 8px;
-  padding: 16px 18px;
+.overview-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
 }
-.kpi-val { font-size: 1.75rem; font-weight: 700; color: #0D1B2A; line-height: 1.15; }
-.kpi-label { font-weight: 600; margin-top: 4px; color: #2D3748; }
-.kpi-sub { font-size: 0.84rem; color: #4A5568; margin-top: 4px; }
+.overview-copy h2, .section-body h2 {
+  margin: 0;
+  font-family: 'Newsreader', Georgia, serif;
+  font-weight: 500;
+  font-size: 43px;
+  line-height: 48px;
+  color: var(--ink);
+}
+.overview-copy p {
+  margin: 0;
+  font-size: 17px;
+  line-height: 28px;
+  color: var(--ink);
+}
+.overview-copy code, .table-note code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.9em;
+  background: var(--surface);
+  padding: 1px 5px;
+  border-radius: 3px;
+}
 
-.card {
-  background: #FFFFFF;
-  border: 1px solid #E2E8F0;
-  border-radius: 8px;
-  padding: 22px 24px;
-  margin-bottom: 20px;
+.study-card {
+  background: var(--surface);
+  border-radius: 4px;
+  padding: 17px 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 13px;
 }
-.card h2 {
-  font-family: Georgia, "Times New Roman", serif;
-  margin: 0 0 10px 0;
-  font-size: 1.32rem;
-  color: #0D1B2A;
+.kv-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 10px;
+  font-size: 12px;
+  line-height: 18px;
 }
-.muted { color: #4A5568; font-size: 0.92rem; margin: 0 0 12px 0; }
+.kv-row span { color: var(--muted); font-weight: 500; }
+.kv-row strong { color: var(--ink); font-weight: 600; text-align: right; }
+
+/* Editorial Findings Table */
+.section-body {
+  padding: 36px 0 40px 0;
+  display: flex;
+  flex-direction: column;
+  gap: 17px;
+}
+.editorial-table-wrap { overflow-x: auto; width: 100%; }
+.editorial-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+.editorial-table thead th {
+  background: var(--wine);
+  color: var(--cream);
+  font-weight: 700;
+  font-size: 11px;
+  line-height: 17px;
+  letter-spacing: 0.9px;
+  text-transform: uppercase;
+  text-align: left;
+  padding: 12px 18px;
+}
+.editorial-table tbody tr { border-bottom: 1px solid var(--rule); }
+.editorial-table tbody tr.row-alt { background: var(--row-alt); }
+.editorial-table td {
+  padding: 16px 18px;
+  vertical-align: top;
+}
+.col-dim { width: 225px; }
+.col-scope { width: 175px; }
+.dim-cell {
+  font-family: 'Newsreader', Georgia, serif;
+  font-weight: 500;
+  font-size: 20px;
+  line-height: 24px;
+  color: var(--wine);
+}
+.res-cell {
+  font-size: 14px;
+  line-height: 23px;
+  color: var(--ink);
+}
+.scope-cell {
+  font-size: 12px;
+  line-height: 19px;
+  font-weight: 500;
+  color: var(--muted);
+}
+
+/* Interactive Section */
 .section-head {
   display: flex;
   flex-wrap: wrap;
   justify-content: space-between;
-  align-items: flex-start;
-  gap: 12px;
-  margin-bottom: 10px;
+  align-items: flex-end;
+  gap: 16px;
 }
-.filter-group, .tab-bar { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+.section-sub {
+  margin: 6px 0 0 0;
+  font-size: 14px;
+  color: var(--muted);
+}
+.filter-group, .tab-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
 .chip, .tab-btn {
-  background: #EDF2F7;
-  color: #2D3748;
-  border: 1px solid #CBD5E0;
-  border-radius: 6px;
-  padding: 6px 12px;
-  font-size: 0.86rem;
+  background: transparent;
+  color: var(--ink);
+  border: 1px solid var(--rule);
+  border-radius: 4px;
+  padding: 7px 13px;
+  font-family: 'Inter', sans-serif;
+  font-size: 12px;
   font-weight: 600;
   cursor: pointer;
 }
+.chip:hover, .tab-btn:hover { background: var(--surface); }
 .chip.active, .tab-btn.active {
-  background: #14558F;
-  color: #FFFFFF;
-  border-color: #14558F;
+  background: var(--wine);
+  color: var(--cream);
+  border-color: var(--wine);
 }
 
-.table-wrap { overflow-x: auto; }
-table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
-th { text-align: left; border-bottom: 2px solid #14558F; padding: 8px 8px; color: #0D1B2A; white-space: nowrap; }
-td { padding: 7px 8px; border-bottom: 1px solid #EDF2F7; }
-th.num, td.num { text-align: right; font-variant-numeric: tabular-nums; }
-tr.pareto-row { background: #EFF7F4; font-weight: 600; }
+.data-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+.data-table thead th {
+  background: var(--surface);
+  color: var(--ink);
+  font-weight: 700;
+  font-size: 12px;
+  text-align: left;
+  padding: 10px 12px;
+  border-top: 1px solid var(--wine);
+  border-bottom: 1px solid var(--wine);
+  white-space: nowrap;
+}
+.data-table td {
+  padding: 9px 12px;
+  border-bottom: 1px solid var(--rule);
+}
+.data-table tr.pareto-row {
+  background: var(--row-alt);
+  font-weight: 600;
+}
+.data-table th.num, .data-table td.num {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
 .sort-btn {
   background: none;
   border: none;
@@ -328,42 +651,182 @@ tr.pareto-row { background: #EFF7F4; font-weight: 600; }
   color: inherit;
   cursor: pointer;
 }
-.sort-btn:hover { color: #14558F; text-decoration: underline; }
-.table-note { font-size: 0.83rem; color: #4A5568; margin-top: 8px; }
+.sort-btn:hover { color: var(--wine); text-decoration: underline; }
+.table-note { margin: 0; font-size: 12px; color: var(--muted); }
 
-.figure-viewer { text-align: center; }
-.figure-viewer img { max-width: 100%; height: auto; border: 1px solid #E2E8F0; border-radius: 6px; }
-.figure-caption { font-size: 0.9rem; color: #2D3748; text-align: left; margin-top: 10px; }
+.sub-panel {
+  margin-top: 14px;
+  padding-top: 22px;
+  border-top: 1px solid var(--rule);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.sub-panel h3 {
+  margin: 0;
+  font-family: 'Newsreader', Georgia, serif;
+  font-weight: 500;
+  font-size: 26px;
+  line-height: 32px;
+  color: var(--ink);
+}
+.figure-frame {
+  background: #FFFFFF;
+  border: 1px solid var(--rule);
+  border-radius: 4px;
+  padding: 14px;
+}
+.figure-frame img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.figure-caption {
+  margin: 10px 0 0 0;
+  font-size: 13px;
+  line-height: 20px;
+  color: var(--muted);
+}
 
 .explorer-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-  gap: 16px;
+  gap: 18px;
 }
-.explorer-panel {
-  background: #F8FAFC;
-  border: 1px solid #CBD5E0;
-  border-radius: 8px;
-  padding: 16px;
+.explorer-card {
+  background: var(--surface);
+  border-radius: 4px;
+  padding: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
 }
-.explorer-panel h3 { margin: 0 0 10px 0; font-size: 1.02rem; color: #0D1B2A; }
-.explorer-panel input[type="range"] { width: 100%; margin: 8px 0 12px 0; }
-.stat-pair { display: flex; justify-content: space-between; padding: 4px 0; border-bottom: 1px dashed #E2E8F0; font-size: 0.92rem; }
+.explorer-card h4 {
+  margin: 0;
+  font-family: 'Newsreader', Georgia, serif;
+  font-weight: 500;
+  font-size: 20px;
+  color: var(--wine);
+}
+.explorer-card label { font-size: 13px; color: var(--muted); }
+.explorer-card input[type="range"] {
+  width: 100%;
+  accent-color: var(--wine);
+}
 
-.case-meta { background: #F8FAFC; border-left: 3px solid #14558F; padding: 10px 14px; font-size: 0.91rem; margin-bottom: 12px; }
-.diff-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 14px; }
-.diff-box { border: 1px solid #CBD5E0; border-radius: 6px; background: #FAFCFF; overflow: hidden; }
-.diff-head { background: #EDF2F7; padding: 7px 12px; font-weight: 700; font-size: 0.85rem; color: #0D1B2A; }
+.case-meta {
+  background: var(--surface);
+  border-left: 3px solid var(--wine);
+  padding: 10px 14px;
+  font-size: 13px;
+  color: var(--ink);
+}
+.diff-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 14px;
+}
+.diff-box {
+  border: 1px solid var(--rule);
+  border-radius: 4px;
+  background: #FFFFFF;
+  overflow: hidden;
+}
+.diff-head {
+  background: var(--surface);
+  padding: 8px 12px;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--wine);
+}
 .diff-box pre, .bib-pre {
   margin: 0;
   padding: 12px;
-  font-size: 0.8rem;
-  line-height: 1.38;
+  font-size: 12px;
+  line-height: 1.4;
   overflow-x: auto;
   font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 }
-.bib-pre { background: #F8FAFC; border: 1px solid #E2E8F0; border-radius: 6px; }
-.site-footer { border-top: 1px solid #CBD5E0; padding: 18px 0; font-size: 0.88rem; color: #4A5568; text-align: center; }
+
+/* Publication Materials */
+.materials-bar {
+  padding: 36px 0 28px 0;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 20px;
+}
+.materials-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+.materials-title {
+  margin: 0;
+  font-family: 'Newsreader', Georgia, serif;
+  font-weight: 500;
+  font-size: 33px;
+  line-height: 37px;
+  color: var(--ink);
+}
+.materials-sub {
+  margin: 0;
+  font-size: 14px;
+  line-height: 21px;
+  color: var(--muted);
+}
+.bibtex-wrap {
+  margin-bottom: 38px;
+  background: var(--surface);
+  border-radius: 4px;
+  padding: 14px 16px;
+}
+.bibtex-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 1.2px;
+  color: var(--wine);
+  margin-bottom: 8px;
+}
+.bib-pre {
+  background: var(--bg);
+  border: 1px solid var(--rule);
+  border-radius: 4px;
+}
+
+/* Footer */
+.pub-footer {
+  background: var(--wine);
+  color: var(--cream);
+}
+.footer-bar {
+  padding: 21px 24px;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  font-size: 13px;
+  line-height: 20px;
+}
+.footer-bar span { font-weight: 500; }
+.footer-bar a {
+  color: var(--cream);
+  font-weight: 600;
+  text-decoration: none;
+}
+.footer-bar a:hover { text-decoration: underline; }
+
+@media (max-width: 900px) {
+  .overview-grid {
+    grid-template-columns: 1fr;
+    gap: 24px;
+  }
+}
 """
 
 SITE_JS = """(function () {
@@ -383,7 +846,7 @@ SITE_JS = """(function () {
     fig3: {
       src: "figures/fig3_structural_divergence.png",
       alt: "Structural Divergence Distributions and Heatmap",
-      caption: "Figure 3. (A) Distribution of production line churn ratios across models against 1.0x gold parity and 3.0x bloat threshold. (B) Structural divergence heatmap illustrating the 2.7x bloat contrast between GPT-5.2 High (24.45%) and GPT-5.2 Codex (9.07%)."
+      caption: "Figure 3. (A) Distribution of production line churn ratios across models against 1.0x gold parity and 3.0x bloat threshold. (B) Structural divergence heatmap showing the 2.7x bloat contrast between GPT-5.2 High (24.45%) and GPT-5.2 Codex (9.07%)."
     },
     fig4: {
       src: "figures/fig4_effort_failure_and_stopping.png",
@@ -402,7 +865,7 @@ SITE_JS = """(function () {
     }
   };
 
-  let state = {
+  const state = {
     data: null,
     filter: "All",
     sortCol: "resolve_rate_pct",
@@ -454,10 +917,8 @@ SITE_JS = """(function () {
 
   function renderStopping(uniformIdx, calIdx) {
     if (!state.data) return;
-    const uList = state.data.uniform_caps;
-    const cList = state.data.calibrated_caps;
-    const u = uList[uniformIdx];
-    const c = cList[calIdx];
+    const u = state.data.uniform_caps[uniformIdx];
+    const c = state.data.calibrated_caps[calIdx];
 
     if (u) {
       document.getElementById("uniform-label").textContent = u.t_max > 1000 ? "Uncapped" : "T = " + u.t_max;
@@ -467,7 +928,7 @@ SITE_JS = """(function () {
       document.getElementById("u-cost").textContent = u.pro_rata_cost_saved_pct.toFixed(2) + "%";
     }
     if (c) {
-      document.getElementById("cal-label").textContent = "\u03b1 = " + Number(c.alpha).toFixed(2) + "x (caps " + c.min_cap_calls + "-" + c.max_cap_calls + ")";
+      document.getElementById("cal-label").textContent = "\u03b1 = " + Number(c.alpha).toFixed(2) + "\u00d7 (caps " + c.min_cap_calls + "-" + c.max_cap_calls + ")";
       document.getElementById("c-ret").textContent = c.resolve_retention_pct.toFixed(2) + "% (" + c.retained_resolved_count + ")";
       document.getElementById("c-pass").textContent = c.retained_resolve_rate_pct.toFixed(2) + "%";
       document.getElementById("c-calls").textContent = c.api_calls_saved_pct.toFixed(2) + "%";
@@ -516,8 +977,7 @@ SITE_JS = """(function () {
       btn.addEventListener("click", () => {
         document.querySelectorAll("[data-fig]").forEach((b) => b.classList.remove("active"));
         btn.classList.add("active");
-        const key = btn.getAttribute("data-fig");
-        const meta = FIG_META[key];
+        const meta = FIG_META[btn.getAttribute("data-fig")];
         if (meta) {
           const img = document.getElementById("active-figure-img");
           img.src = meta.src;
@@ -617,10 +1077,12 @@ def main() -> None:
     (DOCS_DIR / "app.js").write_text(SITE_JS, encoding="utf-8")
 
     shutil.copy2(PAPER_DIR / "paper.pdf", DOCS_DIR / "paper.pdf")
+    shutil.copy2(PAPER_DIR / "paper.tex", DOCS_DIR / "paper.tex")
+    shutil.copy2(PAPER_DIR / "references.bib", DOCS_DIR / "references.bib")
     for png in sorted(FIG_DIR.glob("*.png")):
         shutil.copy2(png, DOCS_FIG_DIR / png.name)
 
-    print(f"[DONE] Built static GitHub Pages site in {DOCS_DIR}")
+    print(f"[DONE] Built editorial GitHub Pages site in {DOCS_DIR}")
 
 
 if __name__ == "__main__":
