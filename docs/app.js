@@ -109,10 +109,11 @@
     if (!state.data) return;
     const c = state.data.case_studies[idx];
     if (!c) return;
+    const fmtLines = (n) => n + (Number(n) === 1 ? " line" : " lines");
     document.getElementById("case-meta").textContent =
       c.instance_id + " (" + c.model_short + ", " + c.api_calls + " calls, $" + c.cost_usd.toFixed(4) +
-      ") | Gold prod churn: " + c.gold_prod_churn + " lines (" + c.gold_prod_files.join(", ") +
-      ") vs. Agent prod churn: " + c.agent_prod_churn + " lines (" + c.agent_prod_files.join(", ") + ")";
+      ") | Gold prod churn: " + fmtLines(c.gold_prod_churn) + " (" + c.gold_prod_files.join(", ") +
+      ") vs. Agent prod churn: " + fmtLines(c.agent_prod_churn) + " (" + c.agent_prod_files.join(", ") + ")";
     document.getElementById("diff-gold-head").textContent = "Human Gold Patch (" + c.gold_prod_files.join(", ") + ")";
     document.getElementById("diff-agent-head").textContent = "Agent Patch (" + c.agent_prod_files.join(", ") + ")";
     document.getElementById("diff-gold-pre").textContent = c.gold_patch_excerpt;

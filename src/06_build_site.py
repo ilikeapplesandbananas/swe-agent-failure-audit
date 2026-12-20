@@ -387,7 +387,8 @@ body {
 
 /* Hero */
 .hero-inner {
-  padding: 50px 0 45px 0;
+  padding-top: 50px;
+  padding-bottom: 45px;
   display: flex;
   flex-direction: column;
   gap: 21px;
@@ -401,7 +402,7 @@ body {
   margin: 0;
   font-family: 'Newsreader', Georgia, serif;
   font-weight: 500;
-  font-size: clamp(46px, 5.7vw, 82px);
+  font-size: clamp(38px, 5.7vw, 82px);
   line-height: 1.07;
   letter-spacing: -0.025em;
   color: var(--wine);
@@ -411,7 +412,7 @@ body {
   max-width: 760px;
   font-family: 'Newsreader', Georgia, serif;
   font-weight: 400;
-  font-size: clamp(30px, 3.5vw, 50px);
+  font-size: clamp(26px, 3.5vw, 50px);
   line-height: 1.06;
   letter-spacing: -0.013em;
   color: var(--ink);
@@ -690,7 +691,7 @@ body {
 
 .explorer-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr));
   gap: 18px;
 }
 .explorer-card {
@@ -723,8 +724,9 @@ body {
 }
 .diff-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr));
   gap: 14px;
+  align-items: start;
 }
 .diff-box {
   border: 1px solid var(--rule);
@@ -739,12 +741,25 @@ body {
   font-weight: 700;
   color: var(--wine);
 }
-.diff-box pre, .bib-pre {
+.diff-box pre {
+  margin: 0;
+  padding: 12px;
+  font-size: 12px;
+  line-height: 1.4;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  white-space: pre-wrap;
+  overflow-wrap: break-word;
+  max-height: 540px;
+  overflow-y: auto;
+}
+.bib-pre {
   margin: 0;
   padding: 12px;
   font-size: 12px;
   line-height: 1.4;
   overflow-x: auto;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
   font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 }
 
@@ -825,6 +840,67 @@ body {
   .overview-grid {
     grid-template-columns: 1fr;
     gap: 24px;
+  }
+  .data-table th:first-child,
+  .data-table td:first-child {
+    position: sticky;
+    left: 0;
+    z-index: 1;
+    background: var(--bg);
+    border-right: 1px solid var(--rule);
+  }
+  .data-table thead th:first-child {
+    background: var(--surface);
+    z-index: 2;
+  }
+  .data-table tr.pareto-row td:first-child {
+    background: var(--row-alt);
+  }
+}
+
+@media (max-width: 760px) {
+  .hero-inner {
+    padding-top: 34px;
+    padding-bottom: 32px;
+  }
+  .overview-copy h2, .section-body h2 {
+    font-size: 32px;
+    line-height: 38px;
+  }
+  .editorial-table thead {
+    display: none;
+  }
+  .editorial-table,
+  .editorial-table tbody,
+  .editorial-table tr,
+  .editorial-table td {
+    display: block;
+    width: 100%;
+  }
+  .editorial-table tbody tr {
+    padding: 16px;
+    border-top: 1px solid var(--rule);
+  }
+  .editorial-table tbody tr:first-child {
+    border-top: 2px solid var(--wine);
+  }
+  .editorial-table td {
+    padding: 0;
+  }
+  .col-dim, .col-scope {
+    width: auto;
+  }
+  .dim-cell {
+    font-size: 19px;
+    line-height: 24px;
+    margin-bottom: 6px;
+  }
+  .res-cell {
+    margin-bottom: 8px;
+  }
+  .scope-cell {
+    font-size: 12px;
+    line-height: 18px;
   }
 }
 """
@@ -940,10 +1016,11 @@ SITE_JS = """(function () {
     if (!state.data) return;
     const c = state.data.case_studies[idx];
     if (!c) return;
+    const fmtLines = (n) => n + (Number(n) === 1 ? " line" : " lines");
     document.getElementById("case-meta").textContent =
       c.instance_id + " (" + c.model_short + ", " + c.api_calls + " calls, $" + c.cost_usd.toFixed(4) +
-      ") | Gold prod churn: " + c.gold_prod_churn + " lines (" + c.gold_prod_files.join(", ") +
-      ") vs. Agent prod churn: " + c.agent_prod_churn + " lines (" + c.agent_prod_files.join(", ") + ")";
+      ") | Gold prod churn: " + fmtLines(c.gold_prod_churn) + " (" + c.gold_prod_files.join(", ") +
+      ") vs. Agent prod churn: " + fmtLines(c.agent_prod_churn) + " (" + c.agent_prod_files.join(", ") + ")";
     document.getElementById("diff-gold-head").textContent = "Human Gold Patch (" + c.gold_prod_files.join(", ") + ")";
     document.getElementById("diff-agent-head").textContent = "Agent Patch (" + c.agent_prod_files.join(", ") + ")";
     document.getElementById("diff-gold-pre").textContent = c.gold_patch_excerpt;
