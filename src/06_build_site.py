@@ -2,7 +2,9 @@
 
 from __future__ import annotations
 
+import html
 import json
+import re
 import shutil
 from pathlib import Path
 
@@ -20,6 +22,7 @@ SITE_HTML = """<!DOCTYPE html>
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; style-src 'self'; font-src 'self'; script-src 'self'; object-src 'none'; base-uri 'self';">
   <title>Beyond Pass@1: Scaffold-Controlled Empirical Audit of AI Software Engineering Agents</title>
+<!-- SCHOLAR_META -->
   <link rel="stylesheet" href="styles.css">
   <script src="app.js" defer></script>
 </head>
@@ -1112,6 +1115,116 @@ SITE_JS = """(function () {
 """
 
 
+def _clean_latex(text: str) -> str:
+    replacements = {
+        r"{\'e}": "é", r"{\'E}": "É", r"{\'a}": "á", r"{\'o}": "ó",
+        r"{\"u}": "ü", r"{\"o}": "ö", r"{\"a}": "ä", r"\`a": "à",
+        "``": '"', "''": '"', "--": "-", "~": " ",
+    }
+    for src, dst in replacements.items():
+        text = text.replace(src, dst)
+    text = text.replace("{", "").replace("}", "")
+    return re.sub(r"\s+", " ", text).strip()
+
+
+def _parse_bibtex(bib_path: Path) -> list[dict[str, str]]:
+    raw = bib_path.read_text(encoding="utf-8")
+    entries: list[dict[str, str]] = []
+    chunks = re.split(r"(?m)^@", raw)
+    for chunk in chunks[1:]:
+        header = re.match(r"(\w+)\s*\{\s*([^,]+),", chunk)
+        if not header:
+            continue
+        fields: dict[str, str] = {"_key": header.group(2).strip(), "_type": header.group(1).lower()}
+        pos = header.end()
+        while pos < len(chunk):
+            m = re.match(r"\s*(\w+)\s*=\s*", chunk[pos:])
+            if not m:
+                break
+            name = m.group(1).lower()
+            pos += m.end()
+            if pos >= len(chunk):
+                break
+            if chunk[pos] == "{":
+                depth = 1
+                start = pos + 1
+                pos += 1
+                while pos < len(chunk) and depth > 0:
+                    if chunk[pos] == "{":
+                        depth += 1
+                    elif chunk[pos] == "}":
+                        depth -= 1
+                    pos += 1
+                val = chunk[start : pos - 1]
+            elif chunk[pos] == '"':
+                start = pos + 1
+                pos += 1
+                while pos < len(chunk) and chunk[pos] != '"':
+                    pos += 1
+                val = chunk[start:pos]
+                pos += 1
+            else:
+                m_val = re.match(r"([^,\s}]+)", chunk[pos:])
+                val = m_val.group(1) if m_val else ""
+                pos += len(val)
+            fields[name] = _clean_latex(val)
+            comma = chunk.find(",", pos)
+            if comma == -1:
+                break
+            pos = comma + 1
+        entries.append(fields)
+    return entries
+
+
+def build_scholar_meta_tags(bib_path: Path, meta: dict[str, object]) -> str:
+    lines: list[str] = []
+
+    def add(name: str, content: str) -> None:
+        lines.append(f'  <meta name="{name}" content="{html.escape(content, quote=True)}">')
+
+    add("citation_title", str(meta["title"]))
+    add("citation_author", str(meta["author"]))
+    add("citation_publication_date", str(meta["pub_date"]))
+    add("citation_online_date", str(meta["online_date"]))
+    add("citation_technical_report_institution", str(meta["institution"]))
+    add("citation_pdf_url", str(meta["pdf_url"]))
+    add("citation_abstract_html_url", str(meta["page_url"]))
+    add("citation_fulltext_html_url", str(meta["page_url"]))
+    add("citation_language", "en")
+    add("citation_keywords", str(meta["keywords"]))
+
+    for entry in _parse_bibtex(bib_path):
+        parts: list[str] = []
+        if entry.get("title"):
+            parts.append(f"citation_title={entry['title']}")
+        if entry.get("author"):
+            parts.append(f"citation_author={entry['author']}")
+        if entry.get("year"):
+            parts.append(f"citation_publication_date={entry['year']}")
+        venue = entry.get("journal") or entry.get("booktitle") or entry.get("howpublished") or entry.get("publisher")
+        if venue:
+            key = "citation_journal_title" if entry.get("journal") else "citation_conference_title"
+            parts.append(f"{key}={venue}")
+        if entry.get("volume"):
+            parts.append(f"citation_volume={entry['volume']}")
+        if entry.get("number"):
+            parts.append(f"citation_issue={entry['number']}")
+        if entry.get("pages"):
+            p_bits = entry["pages"].split("-")
+            if p_bits[0].strip():
+                parts.append(f"citation_firstpage={p_bits[0].strip()}")
+            if len(p_bits) > 1 and p_bits[-1].strip():
+                parts.append(f"citation_lastpage={p_bits[-1].strip()}")
+        if entry.get("doi"):
+            parts.append(f"citation_doi={entry['doi']}")
+        note_arxiv = re.search(r"arXiv:\s*(\d{4}\.\d{4,5})", f"{entry.get('note', '')} {entry.get('journal', '')}")
+        if note_arxiv:
+            parts.append(f"citation_arxiv_id={note_arxiv.group(1)}")
+        if parts:
+            add("citation_reference", "; ".join(parts) + ";")
+    return "\n".join(lines)
+
+
 def main() -> None:
     DOCS_DIR.mkdir(parents=True, exist_ok=True)
     DOCS_FIG_DIR.mkdir(parents=True, exist_ok=True)
@@ -1147,9 +1260,21 @@ def main() -> None:
         "case_studies": cases,
     }
 
+    scholar_meta = build_scholar_meta_tags(PAPER_DIR / "references.bib", {
+        "title": "Beyond Pass@1: A Scaffold-Controlled Empirical Audit of Failure Modes, Structural Divergence, and Trajectory Economics in AI Software Engineering",
+        "author": "Lephoto, Mbesa",
+        "pub_date": "2026/12/18",
+        "online_date": "2026/12/18",
+        "institution": "Eduvos, Johannesburg, South Africa",
+        "pdf_url": "https://ilikeapplesandbananas.github.io/swe-agent-failure-audit/paper.pdf",
+        "page_url": "https://ilikeapplesandbananas.github.io/swe-agent-failure-audit/",
+        "keywords": "AI Software Engineering, SWE-bench Verified, Coding Agents, Failure Taxonomy, Structural Divergence, Trajectory Economics, Pass@1",
+    })
+    rendered_html = SITE_HTML.replace("<!-- SCHOLAR_META -->", scholar_meta)
+
     (DOCS_DIR / ".nojekyll").write_text("", encoding="utf-8")
-    (DOCS_DIR / "data.json").write_text(json.dumps(site_data, indent=2), encoding="utf-8")
-    (DOCS_DIR / "index.html").write_text(SITE_HTML, encoding="utf-8")
+    (DOCS_DIR / "data.json").write_text(json.dumps(site_data, indent=2, allow_nan=False), encoding="utf-8")
+    (DOCS_DIR / "index.html").write_text(rendered_html, encoding="utf-8")
     (DOCS_DIR / "styles.css").write_text(SITE_CSS, encoding="utf-8")
     (DOCS_DIR / "app.js").write_text(SITE_JS, encoding="utf-8")
 
